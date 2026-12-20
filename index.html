@@ -200,6 +200,12 @@ tfoot td{font-weight:900;border-bottom:0}
 .pl{font-size:12px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-left:6px;white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 
+/* days someone isn't in: still visible, faded */
+.day.out{opacity:.5;filter:grayscale(.9);transition:opacity .25s,filter .25s}
+@media(hover:hover){.day.out:hover{opacity:.85;filter:grayscale(.4)}}
+.day.out:focus-within{opacity:.9;filter:none}
+.day .away{font-size:13px;font-weight:600;color:var(--mute);background:var(--fill);border-radius:999px;padding:3px 10px;align-self:start}
+.cell.out{opacity:.38;filter:grayscale(1)}
 /* Apple Human Interface Guidelines layer: system type, grouped colours, materials, 44pt targets */
 :root{
  --bg:light-dark(#f2f2f7,#000000);--card:light-dark(#ffffff,#1c1c1e);--card2:light-dark(#ffffff,#2c2c2e);
@@ -578,7 +584,7 @@ function renderMe(){
  $('me').innerHTML=me?`<span class="lbl">Signed in as</span><button type="button" style="--c:${col(me)}" aria-pressed="true" tabindex="-1"><span class="av" style="--c:${col(me)}">${me[0]}</span>${esc(me)}</button><button type="button" class="all" data-signout>Sign out</button>`:'<span class="lbl">Signing in…</span>';
  $('pick').hidden=true;
  // sub line
- if(me){const ks=DATES.map(key).filter(k=>(day(k).who||[]).includes(me));
+ if(me){const w=inJapan(me),ks=DATES.map(key).filter(k=>(w.from||w.to)?!['before','after'].includes(dayStatus(me,k)):(day(k).who||[]).includes(me));
   const cities=[...new Set(ks.map(k=>day(k).city).filter(Boolean).map(c=>/fuji|kawaguchi/i.test(c)?null:c).filter(Boolean))];
   $('sub').textContent=ks.length?`${me}’s trip: ${dlabel(ks[0])} → ${dlabel(ks[ks.length-1])} · ${ks.length} days · ${cities.join(', ')}`:`${me}’s trip: add ${me} to the days you’re in.`}
  else $('sub').textContent='Tokyo, Kyoto, Osaka. Ivan and Shae from day one, Joeyy from the 19th.';
@@ -596,11 +602,29 @@ const SPARE=[['#0f766e','#fff'],['#9a3412','#fff'],['#4c1d95','#fff'],['#be185d'
 const cityCol=c=>{if(!c)return['#8a8d96','#fff'];const m=CITY.find(x=>x[0].test(c));if(m)return[m[1],m[2]];let h=0;for(const ch of c)h=(h*31+ch.charCodeAt(0))>>>0;return SPARE[h%SPARE.length]};
 const cv=c=>{const[b,f]=cityCol(c);return`--cc:${b};--cf:${f}`};
 
+/* which days someone is in Japan: from their flights (arrive to fly out), else the days they're ticked in */
+const JPAIR=/^(HND|NRT|KIX|ITM|NGO|CTS|FUK|OKA|UKB|SDJ|HIJ|KOJ|KMJ)$/;
+const jDates=s=>[...String(s||'').matchAll(/(\d{1,2})\s*Jan/gi)].map(m=>'2027-01-'+pad(+m[1]));
+function inJapan(n){
+ const fl=Object.values(S.bookings).filter(b=>b.kind==='Flight'&&(b.who||[]).includes(n));
+ const ins=fl.filter(b=>JPAIR.test(String(b.arr||'').toUpperCase())).map(b=>jDates(b.when).pop()).filter(Boolean).sort();
+ const outs=fl.filter(b=>JPAIR.test(String(b.dep||'').toUpperCase())).map(b=>jDates(b.when)[0]).filter(Boolean).sort();
+ return{from:ins[0]||null,to:outs[outs.length-1]||null};
+}
+function dayStatus(n,k){
+ if(!n||n==='all')return'';
+ const w=inJapan(n);
+ if(w.from&&k<w.from)return'before';
+ if(w.to&&k>w.to)return'after';
+ const anyone=DATES.some(dt=>(day(key(dt)).who||[]).includes(n));
+ if(anyone&&!(day(k).who||[]).includes(n))return'off';
+ return'';
+}
 function renderStrip(){
  const tk=key(new Date());
  $('marks').innerHTML=DATES.map((dt,i)=>{const k=key(dt),m=day(k).mark;return m?`<a class="mark${i>9?' r':''}" style="grid-column:${i>9?'1/'+(i+2):(i+1)+'/-1'}" href="#d-${k}">${esc(m)}</a>`:''}).join('');
  $('cells').innerHTML=DATES.map(dt=>{const k=key(dt),d=day(k);
-  return `<a class="cell${k===tk?' today':''}${d.mark?' flag':''}" style="${cv(d.city)}" href="#d-${k}" title="${esc(WD[dt.getDay()]+' '+dt.getDate()+' Jan · '+(d.city||'')+' · '+MODES[modeOf(d)])}"><span>${WD[dt.getDay()][0]}</span><b>${dt.getDate()}</b><i class="mk mk-${modeOf(d)}"></i></a>`}).join('');
+  return `<a class="cell${k===tk?' today':''}${d.mark?' flag':''}${dayStatus(filter,k)?' out':''}" style="${cv(d.city)}" href="#d-${k}" title="${esc(WD[dt.getDay()]+' '+dt.getDate()+' Jan · '+(d.city||'')+' · '+MODES[modeOf(d)])}"><span>${WD[dt.getDay()][0]}</span><b>${dt.getDate()}</b><i class="mk mk-${modeOf(d)}"></i></a>`}).join('');
  const runs=[];DATES.forEach((dt,i)=>{const c=day(key(dt)).city||'?';const r=runs[runs.length-1];if(r&&r.c===c)r.n++;else runs.push({c,i,n:1})});
  $('cities').innerHTML=runs.map(r=>`<div class="city" style="grid-column:${r.i+1}/span ${r.n};${cv(r.c==='?'?'':r.c)}" title="${esc(r.c)}">${esc(r.c)}</div>`).join('');
  const legs=runs.map(r=>r.c).filter(c=>c!=='?');
@@ -612,7 +636,7 @@ function renderStrip(){
 function renderDays(){
  $('dayGrid').innerHTML=DATES.map(dt=>{
   const k=key(dt),d=day(k),m=modeOf(d),who=d.who||[];
-  if(filter!=='all'&&!who.includes(filter))return '';
+  const ds=dayStatus(filter,k);
   const plans=(d.plans||[]).slice().sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
   let prev='';
   const pl=plans.map(p=>{
@@ -623,8 +647,9 @@ function renderDays(){
    return `<li><span class="t">${esc(p.time||'')}</span><div><div>${esc(p.title||p.place||'Plan')}</div>${p.note?`<div class="nt">${esc(p.note)}</div>`:''}${links.length?`<div class="links">${links.join('')}</div>`:''}</div></li>`}).join('');
   const places=plans.map(p=>p.place).filter(Boolean);
   const route=places.length>1?`<a class="small" href="https://www.google.com/maps/dir/${places.map(p=>encodeURIComponent(p+', '+(d.city||'Japan'))).join('/')}" target="_blank" rel="noopener" style="align-self:center;font-size:14px;font-weight:700">Day route</a>`:'';
-  return `<article class="day" id="d-${k}" style="${cv(d.city)}">
+  return `<article class="day${ds?' out':''}" id="d-${k}" style="${cv(d.city)}">
    <div class="dh"><div><div class="date">${WD[dt.getDay()]} ${dt.getDate()} Jan · day ${DATES.indexOf(dt)+1}</div><div class="cty">${esc(d.city||'Pick a city')}</div></div><span class="tag m-${m}">${MODES[m]}</span></div>
+   ${ds?`<div class="away">${esc(filter)} ${ds==='before'?'hasn’t landed yet':ds==='after'?'has flown home':'isn’t in this day'}</div>`:''}
    <div class="wxrow">${wxChip(k,d.city)}</div>
    <div class="crew">${CREW.map(p=>`<span class="av${who.includes(p.n)?'':' off'}${p.n===me?' you':''}" style="--c:${p.c}" title="${p.n}${who.includes(p.n)?'':' (not in)'}">${p.n[0]}</span>`).join('')}</div>
    ${d.draft?'<div class="draft">Draft route, change anything</div>':''}
@@ -633,7 +658,7 @@ function renderDays(){
     const nm=sb?sb.stayName||sb.title:d.stay,ln=sb?sb.link:d.stayLink,ad=sb?sb.address||nm:d.stay;
     return nm?`<div class="stay">${sb?esc(me)+' stays':'Staying'}: ${safe(ln)?`<a href="${esc(ln)}" target="_blank" rel="noopener">${esc(nm)}</a>`:esc(nm)} · <a href="${maps(ad,d.city)}" target="_blank" rel="noopener">Map</a>${stayFor(k)?` · <a href="#" data-taxi="${k}">Taxi card</a>`:''}</div>`:''})()}
    <div class="foot"><button class="small" data-edit="${k}">Edit day</button>${route}</div>
-  </article>`}).join('')||'<div class="empty">No days with '+esc(filter)+' yet.</div>';
+  </article>`}).join('');
 }
 
 const mask=r=>showRefs?esc(r):r?'••••'+esc(String(r).slice(-2)):'';
