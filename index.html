@@ -957,7 +957,12 @@ function render(){renderMe();renderStrip();renderDays();renderBookings();renderM
 const VIEWS=['days','today','bookings','money','receipts','ideas','checklist'];
 function route(){
  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'days';
+ const prev=document.body.dataset.view,hd=document.querySelector('header'),t1=hd.querySelector('h1');
+ const swap=prev&&prev!==v&&(prev==='days'||v==='days')&&M();
+ const h0=swap?hd.offsetHeight:0,r0=swap?t1.getBoundingClientRect():null;
+ if(swap)scrollTo({top:0,behavior:'instant'});
  document.body.dataset.view=v;
+ if(swap)headerSwap(hd,t1,h0,r0,v==='days');
  VIEWS.forEach(x=>$(x).hidden=x!==v);
  document.querySelectorAll('.bar nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  const el=h.startsWith('d-')&&$(h);
@@ -976,11 +981,28 @@ function moveInd(instant){
  m.animate(ind,to,SPRING);
  a.scrollIntoView({block:'nearest',inline:'nearest',behavior:RM.matches?'auto':'smooth'});
 }
+let hdSwapAt=0;
+function headerSwap(hd,t1,h0,r0,toDays){
+ hdSwapAt=performance.now();
+ const m=M(),h=hd.offsetHeight,r1=t1.getBoundingClientRect(),sp={type:'spring',visualDuration:.5,bounce:0};
+ hd.style.overflow='hidden';hd.style.height=h0+'px';
+ m.animate(hd,{height:[h0+'px',h+'px']},sp).then(()=>{hd.style.height='';hd.style.overflow=''});
+ t1.style.transformOrigin='left center';
+ t1.style.transform=`scale(${r0.height/r1.height})`;
+ m.animate(t1,{scale:[r0.height/r1.height,1]},sp).then(()=>{t1.style.transform=''});
+ if(toDays){
+  const parts=[...hd.querySelectorAll('.sub,.tickets .tix,.strip .marks,.strip .cells,.strip .cities,.strip .key,.strip .route')].filter(x=>x.offsetParent);
+  m.animate(parts,{opacity:[0,1],y:[-18,0]},{...sp,visualDuration:.45,delay:m.stagger(.04,{startDelay:.08})});
+  const cells=[...hd.querySelectorAll('.cells .cell')];
+  if(cells.length)m.animate(cells,{opacity:[0,1],y:[10,0]},{type:'spring',visualDuration:.35,bounce:0,delay:m.stagger(.018,{startDelay:.15})});
+ }
+}
 function enterView(){
  const m=M(),sec=$(document.body.dataset.view);moveInd();if(!m||!sec)return;
+ const hdMoved=hdSwapAt&&performance.now()-hdSwapAt<100;
  m.animate(sec,{opacity:[0,1]},{duration:.2,ease:'easeOut'});
  const items=[...sec.querySelectorAll('.head,.day,.b,.rc,.idea,.tcard,.next,.fig,.todo li,.mgrid > div')].filter(x=>x.getBoundingClientRect().top<innerHeight+40).slice(0,16);
- if(items.length)m.animate(items,{opacity:[0,1],y:[14,0]},{...SPRING,bounce:0,delay:m.stagger(.035)});
+ if(items.length)m.animate(items,{opacity:[0,1],y:[14,0]},{...SPRING,bounce:0,delay:m.stagger(.035,{startDelay:hdMoved?.12:0})});
 }
 addEventListener('hashchange',enterView);
 addEventListener('resize',()=>moveInd(true));
