@@ -77,6 +77,7 @@ header .top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap
 .crew{display:flex;gap:6px;flex-wrap:wrap}
 .av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:13px;font-weight:700;color:#fff;background:var(--c)}
 .av.off{opacity:.25}
+.av{overflow:hidden}.av svg.face{width:100%;height:100%;display:block}
 
 /* days */
 .head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
@@ -609,7 +610,7 @@ function setMe(n){
  allBk=false;render();
 }
 function renderMe(){
- $('me').innerHTML=me?`<span class="lbl">Signed in as</span><button type="button" style="--c:${col(me)}" aria-pressed="true" tabindex="-1"><span class="av" style="--c:${col(me)}">${me[0]}</span>${esc(me)}</button><button type="button" class="all" data-signout>Sign out</button>`:'<span class="lbl">Signing in…</span>';
+ $('me').innerHTML=me?`<span class="lbl">Signed in as</span><button type="button" style="--c:${col(me)}" aria-pressed="true" tabindex="-1"><span class="av" style="--c:${col(me)}">${face(me)}</span>${esc(me)}</button><button type="button" class="all" data-signout>Sign out</button>`:'<span class="lbl">Signing in…</span>';
  $('pick').hidden=true;
  // sub line
  if(me){const w=inJapan(me),ks=DATES.map(key).filter(k=>(w.from||w.to)?!['before','after'].includes(dayStatus(me,k)):(day(k).who||[]).includes(me));
@@ -665,10 +666,10 @@ function moves(k){
   if(t.out&&t.out.date===k)out.push({n:p.n,c:p.c,dir:'out',...t.out})}
  return out.sort((a,b)=>(a.dir==='in'?0:1)-(b.dir==='in'?0:1));
 }
-const moveLine=x=>`<span class="mv ${x.dir}" style="--c:${x.c}"><span class="av" style="--c:${x.c}">${x.n[0]}</span>${PLANE[x.dir]}<span><b>${esc(x.n)}</b> ${x.dir==='in'?'lands':'flies out'}${x.time?' '+esc(x.time):''}${x.air?` <span class="muted">· ${esc(tAir(x.air))}</span>`:''}</span></span>`;
+const moveLine=x=>`<span class="mv ${x.dir}" style="--c:${x.c}"><span class="av" style="--c:${x.c}">${face(x.n)}</span>${PLANE[x.dir]}<span><b>${esc(x.n)}</b> ${x.dir==='in'?'lands':'flies out'}${x.time?' '+esc(x.time):''}${x.air?` <span class="muted">· ${esc(tAir(x.air))}</span>`:''}</span></span>`;
 function renderArrivals(){
  const rows=CREW.map(p=>({p,t:p.n===me?myTravel():S.travel[p.n]}));
- $('arrivals').innerHTML=`<div class="arr-h"><h3>Landing and flying out</h3><span class="muted">Fills in when each person adds their flights</span></div><div class="arr-g">${rows.map(({p,t})=>`<div class="arr-r${t?'':' none'}"><span class="av" style="--c:${p.c}">${p.n[0]}</span><b>${esc(p.n)}</b>
+ $('arrivals').innerHTML=`<div class="arr-h"><h3>Landing and flying out</h3><span class="muted">Fills in when each person adds their flights</span></div><div class="arr-g">${rows.map(({p,t})=>`<div class="arr-r${t?'':' none'}"><span class="av" style="--c:${p.c}">${face(p.n)}</span><b>${esc(p.n)}</b>
   ${t?`<span class="leg">${t.in?`<a href="#d-${t.in.date}">${PLANE.in} ${esc(dlabel(t.in.date))}${t.in.time?', '+esc(t.in.time):''}</a> <span class="muted">${esc(tAir(t.in.air))}</span>`:'<span class="muted">Landing not added</span>'}</span>
   <span class="leg">${t.out?`<a href="#d-${t.out.date}">${PLANE.out} ${esc(dlabel(t.out.date))}${t.out.time?', '+esc(t.out.time):''}</a> <span class="muted">${esc(tAir(t.out.air))}</span>`:'<span class="muted">Flight home not added</span>'}</span>`:'<span class="leg muted">No flights added yet</span>'}</div>`).join('')}</div>`;
 }
@@ -732,7 +733,7 @@ function renderDays(){
    ${moves(k).length?`<div class="mvs">${moves(k).map(moveLine).join('')}</div>`:''}
    ${ds?`<div class="away">${esc(filter)} ${ds==='before'?'hasn’t landed yet':ds==='after'?'has flown home':'isn’t in this day'}</div>`:''}
    <div class="wxrow">${wxChip(k,d.city)}</div>
-   <div class="crew">${CREW.map(p=>`<span class="av${who.includes(p.n)?'':' off'}${p.n===me?' you':''}" style="--c:${p.c}" title="${p.n}${who.includes(p.n)?'':' (not in)'}">${p.n[0]}</span>`).join('')}</div>
+   <div class="crew">${CREW.map(p=>`<span class="av${who.includes(p.n)?'':' off'}${p.n===me?' you':''}" style="--c:${p.c}" title="${p.n}${who.includes(p.n)?'':' (not in)'}">${face(p.n)}</span>`).join('')}</div>
    ${d.draft?'<div class="draft">Draft route, change anything</div>':''}
    ${pl?`<ul class="plans">${pl}</ul>`:'<div class="empty">Nothing planned yet.</div>'}
    ${(()=>{const sb=me&&Object.values(S.bookings).find(b=>inStay(b,k)&&(b.who||[]).includes(me));
@@ -762,7 +763,7 @@ function renderIdeas(){
   <div class="c">${esc(i.city||'')}${i.tag?' · '+esc(i.tag):''}</div>
   <h3>${esc(i.title)}</h3>${i.note?`<p>${esc(i.note)}</p>`:''}
   <div class="row"><a href="${maps(i.place||i.title,i.city)}" target="_blank" rel="noopener">Map</a>${safe(i.link)?`<a href="${esc(i.link)}" target="_blank" rel="noopener">More</a>`:''}</div>
-  <div class="crew">${CREW.map(p=>`<button class="av${(i.keen||[]).includes(p.n)?'':' off'}" style="--c:${p.c};min-height:0;padding:0;border:2px solid rgba(255,255,255,.5)" data-keen="${esc(i.id)}" data-p="${p.n}" title="${p.n} keen?" aria-pressed="${(i.keen||[]).includes(p.n)}">${p.n[0]}</button>`).join('')}</div>
+  <div class="crew">${CREW.map(p=>`<button class="av${(i.keen||[]).includes(p.n)?'':' off'}" style="--c:${p.c};min-height:0;padding:0;border:2px solid rgba(255,255,255,.5)" data-keen="${esc(i.id)}" data-p="${p.n}" title="${p.n} keen?" aria-pressed="${(i.keen||[]).includes(p.n)}">${face(p.n)}</button>`).join('')}</div>
   <div class="row" style="margin-top:auto"><select aria-label="Day to add ${esc(i.title)} to" id="sel-${esc(i.id)}">${opts}</select><button class="small" data-to="${esc(i.id)}">Add to day</button><button class="small ghost" style="background:transparent;color:#fff" data-idea="${esc(i.id)}">Edit</button></div>
  </div>`).join('')||'<div class="empty">No ideas yet.</div>';
 }
@@ -774,6 +775,132 @@ function renderTodo(){
 
 /* money */
 /* Two travel groups. Each sees only its own bookings and spending. */
+
+/* pixel avatars */
+const BASE=[
+'........................',
+'........................',
+'........................',
+'........................',
+'........................',
+'........................',
+'.......SSSSSSSSSS.......',
+'......SSSSSSSSSSSS......',
+'......SSSSSSSSSSSS......',
+'......SbbbSSSSbbbS......',
+'.....sSSSSSSSSSSSSs.....',
+'.....sSSESSSSSSESSs.....',
+'.....sSSESSSSSSESSs.....',
+'.....sSSSSSnSSSSSSs.....',
+'......SBBSSSSSSBBS......',
+'......SSSSSMMSSSSS......',
+'.......SSSSSSSSSS.......',
+'........SSSSSSSS........',
+'..........ssss..........',
+'..........ssss..........',
+'......CCCCssssCCCC......',
+'....CCCCCCCCCCCCCCCC....',
+'...CCCCCCCCCCCCCCCCCC...',
+'...CCCCCCCCCCCCCCCCCC...'];
+const FACES=[
+ {n:'Ivan',stache:1,c:'#d93a2b',hair:'#1b1b1f',note:'Short side-swept black hair, moustache',o:[
+'','',
+'.........HHHHHH.........',
+'.......HHHHHHHHHH.......',
+'......HHHHHHhhHHHH......',
+'.....HHHHHHHHHHHHHH.....',
+'.....HHHHHHHHHHHHHHH....',
+'.....HHHHHHHH.....HH....',
+'.....HHH..........HH....',
+'.....HH............H....']},
+ {n:'Shae',stache:1,c:'#2f4b7c',hair:'#241b17',note:'Dark curly hair, glasses, moustache',o:[
+'',
+'.........H..H.H.........',
+'.......HHHHHHHHHHH......',
+'......HHHhHHHhHHHHH.....',
+'.....HHHHHHHHHHHhHHH....',
+'....HHhHHHHHHHHHHHHHH...',
+'....HHHHHHHHHhHHHHHHH...',
+'....HHHH.HH.HHH.HHHHH...',
+'....HHH.H..H...H..HHH...',
+'....HH..............HH..',
+'....H.GGGG....GGGG..H...',
+'.....G...wGGGG...wG.....',
+'.....G....G..G....G.....',
+'.....G....G..G....G.....',
+'......GGGG....GGGG......']},
+ {n:'Joeyy',c:'#0e7490',hair:'#141416',lips:1,note:'Black bob with a fringe',o:[
+'','',
+'.........HHHHHH.........',
+'.......HHHHHHHHHH.......',
+'......HHHHHHHhhHHH......',
+'.....HHHHHHHHHHHHHH.....',
+'....HHHHHHHHHHHHHHHH....',
+'....HHHHHHHHHHHHHHHH....',
+'....HHHHHHHHHHHHHHHH....',
+'....HH............HH....',
+'....HH............HH....',
+'....HH............HH....',
+'....HH............HH....',
+'....HH............HH....',
+'....HH............HH....',
+'....HH............HH....',
+'....HHH..........HHH....',
+'....HHHH........HHHH....']},
+ {n:'Sammie',c:'#1d8a52',hair:'#6b4226',lips:1,note:'Long brunette hair',o:[
+'','',
+'.........HHHHHH.........',
+'.......HHHHHHHHHH.......',
+'......HHHHHHhHHHHH......',
+'.....HHHHHHHHHHhHHH.....',
+'....HHHHHHH..HHHHHHH....',
+'....HHHHHH....HHHHHH....',
+'....HHHHH......HHHHH....',
+'...HHHHH........HHHHH...',
+'...HHHH..........HHHH...',
+'...HHH............HHH...',
+'...HHH............HHH...',
+'...HHH............HHH...',
+'...HhH............HhH...',
+'...HHH............HHH...',
+'...HHHH..........HHHH...',
+'...HHHHH........HHHHH...',
+'...HHHHH........HHHHH...',
+'...HHHHH........HHHHH...',
+'...HHHHH........HHHHH...',
+'....HHHH........HHHH....',
+'.....HH..........HH.....']},
+ {n:'Isaac',stache:1,c:'#b26a00',hair:'#5e4027',note:'Short brown hair, moustache',o:[
+'','',
+'..........H..H..........',
+'........HHHHHHHH........',
+'......HHHHHhHHHHHH......',
+'.....HHHHHHHHHhHHHH.....',
+'.....HHHHHHHHHHHHHH.....',
+'.....HHH.HHHHHH.HHH.....',
+'.....HH..........HH.....']},
+ {n:'Alex',c:'#7a3fa0',hair:'#3b2619',lips:1,note:'Dark brunette high bun',o:[
+'..........HHHH..........',
+'.........HHhHHH.........',
+'.........HHHHHH.........',
+'.......HHHHHHHHHH.......',
+'......HHHHhHHHHHHH......',
+'.....HHHHHHHHHHHHHH.....',
+'.....HHHHHHHHHHHHHH.....',
+'.....HHHHHHHH....HH.....',
+'.....HHHH........HH.....',
+'.....H............H.....']},
+];
+const pxMix=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+function faceSVG(p){
+ const g=BASE.map(r=>r.split(''));
+ if(p.stache){for(let x=10;x<=13;x++)g[14][x]='H';g[15][9]='H';g[15][14]='H'}
+ p.o.forEach((r,y)=>r&&[...r].forEach((ch,x)=>{if(ch!=='.')g[y][x]=ch}));
+ const pal={S:'#f2c7a5',s:'#dba27e',n:'#dba27e',E:'#1c1c1e',W:'#ffffff',b:pxMix(p.hair,'#000000',.1),B:'#f4a596',M:p.lips?'#d0646a':'#a5483f',C:pxMix(p.c,'#ffffff',.82),H:p.hair,h:pxMix(p.hair,'#ffffff',.16),G:'#111114',w:'#fbe9dc'};
+ let r='';g.forEach((row,y)=>row.forEach((ch,x)=>{if(ch!=='.')r+=`<rect x="${x}" y="${y+1}" width="1.02" height="1.02" fill="${pal[ch]}"/>`}));
+ return `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-label="${p.n}"><rect width="24" height="24" fill="${p.c}"/>${r}</svg>`;
+}
+const FACE_CACHE={};const face=n=>{const p=FACES.find(f=>f.n===n);if(!p)return esc((n||'?')[0]);return FACE_CACHE[n]||(FACE_CACHE[n]=faceSVG(p).replace('<svg ','<svg class="face" '))};
 const GROUPS={'ivan-shae-joeyy':['Ivan','Shae','Joeyy'],'sammie-isaac-alex':['Sammie','Isaac','Alex']};
 const groupOf=n=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(n));
 let CORE=CREW.filter(p=>p.core).map(p=>p.n),GRP='groups/ivan-shae-joeyy/';
@@ -816,7 +943,7 @@ function renderMoney(){
  paid.forEach(e=>{if(net[e.paidBy]!==undefined)net[e.paidBy]+=aud(e);(e.split||[]).forEach(n=>{if(net[n]!==undefined)net[n]-=share(e,n)})});
  const cr=Object.entries(net).filter(x=>x[1]>0.005).map(x=>[...x]),db_=Object.entries(net).filter(x=>x[1]<-0.005).map(x=>[x[0],-x[1]]);
  const tx=[];for(const d of db_){for(const c of cr){if(d[1]<0.005)break;const m=Math.min(d[1],c[1]);if(m<0.005)continue;tx.push([d[0],c[0],m]);d[1]-=m;c[1]-=m}}
- $('settle').innerHTML=tx.length?tx.map(([a,b,m])=>`<div class="owe"><span class="av" style="--c:${CREW.find(p=>p.n===a).c}">${a[0]}</span>${esc(a)} owes ${esc(b)}<b>${fmt(m)}</b></div>`).join(''):'<div class="muted">All square.</div>';
+ $('settle').innerHTML=tx.length?tx.map(([a,b,m])=>`<div class="owe"><span class="av" style="--c:${CREW.find(p=>p.n===a).c}">${face(a)}</span>${esc(a)} owes ${esc(b)}<b>${fmt(m)}</b></div>`).join(''):'<div class="muted">All square.</div>';
  /* categories */
  $('catHead').textContent=`Where ${P}'s money goes`;
  const byCat=CATS.map(c=>[c,paid.filter(e=>(e.cat||'Other')===c).reduce((t,e)=>t+share(e,P),0)]).filter(x=>x[1]>0);
