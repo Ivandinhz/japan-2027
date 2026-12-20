@@ -402,8 +402,6 @@ dialog.view img{width:100%;height:auto;border-radius:12px}
    <div class="marks" id="marks"></div>
    <div class="cells" id="cells"></div>
    <div class="cities" id="cities"></div>
-   <div class="key" id="key"></div>
-   <div class="route" id="route"></div>
   </div>
  </div>
 </header>
@@ -616,8 +614,8 @@ function renderMe(){
  // sub line
  if(me){const w=inJapan(me),ks=DATES.map(key).filter(k=>(w.from||w.to)?!['before','after'].includes(dayStatus(me,k)):(day(k).who||[]).includes(me));
   const cities=[...new Set(ks.map(k=>day(k).city).filter(Boolean).map(c=>/fuji|kawaguchi/i.test(c)?null:c).filter(Boolean))];
-  $('sub').textContent=ks.length?`${me}’s trip: ${dlabel(ks[0])} → ${dlabel(ks[ks.length-1])} · ${ks.length} days · ${cities.join(', ')}`:`${me}’s trip: add ${me} to the days you’re in.`}
- else $('sub').textContent='Tokyo, Kyoto, Osaka. Ivan and Shae from day one, Joeyy from the 19th.';
+  $('sub').textContent=ks.length?`${dlabel(ks[0])} – ${dlabel(ks[ks.length-1])} · ${ks.length} days · ${cities.join(' → ')}`:'Add your flights under Bookings to see your dates.'}
+ else $('sub').textContent='';
  // tickets
  const who=me||'Ivan';
  const fl=Object.values(S.bookings).filter(b=>b.kind==='Flight'&&(b.who||[]).includes(who)).sort((a,b)=>(a.order??99)-(b.order??99));
@@ -713,8 +711,6 @@ function renderStrip(){
  $('cities').innerHTML=runs.map(r=>`<div class="city" style="grid-column:${r.i+1}/span ${r.n};${cv(r.c==='?'?'':r.c)}" title="${esc(r.c)}">${esc(r.c)}</div>`).join('');
  const legs=runs.map(r=>r.c).filter(c=>c!=='?');
  const uniq=[...new Set(legs)];
- $('key').innerHTML=uniq.map(c=>`<span><i class="sw" style="--c:${cityCol(c)[0]}"></i>${esc(c)}</span>`).join('')+'<span style="opacity:.6">|</span>'+Object.entries(MODES).map(([m,l])=>`<span><i class="mk mk-${m}"></i>${l}</span>`).join('');
- $('route').innerHTML=legs.length>1?'Route: '+legs.map((c,i)=>i?` <a href="${dir(legs[i-1],c,'Japan')}" target="_blank" rel="noopener" title="Directions ${esc(legs[i-1])} to ${esc(c)}">→</a> ${esc(c)}`:esc(c)).join(''):'';
 }
 
 function renderDays(){
@@ -1180,7 +1176,7 @@ dlg.close=function(v){sheetOut(v)};
 const field=(id,label,val,type='text',extra='')=>`<label>${label}<input id="${id}" type="${type}" value="${esc(val)}" ${extra}></label>`;
 const whoBoxes=(sel,name,list=CREW.map(p=>p.n))=>`<div class="who">${CREW.filter(p=>list.includes(p.n)).map(p=>`<label><input type="checkbox" name="${name}" value="${p.n}"${sel.includes(p.n)?' checked':''}>${p.n}</label>`).join('')}</div>`;
 const checked=name=>[...F.querySelectorAll(`input[name=${name}]:checked`)].map(i=>i.value);
-const cityList=()=>`<datalist id="cityList">${[...new Set(['Tokyo','Fujikawaguchiko','Kyoto','Osaka','Nara','Nagano','Kanazawa','Nikko',...Object.values(S.days).map(d=>d.city).filter(Boolean)])].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+const cityList=()=>`<datalist id="cityList">${[...new Set(['Tokyo','Fujikawaguchiko','Kyoto','Osaka',...Object.values(S.days).map(d=>d.city).filter(Boolean)])].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
 const planRow=(p={})=>`<div class="prow"><input class="p-time" type="time" value="${esc(p.time||'')}" aria-label="Time"><input class="p-title" value="${esc(p.title||'')}" placeholder="What" aria-label="What"><input class="p-place full" value="${esc(p.place||'')}" placeholder="Place (for map + directions)" aria-label="Place"><input class="p-link full" value="${esc(p.link||'')}" placeholder="Link (booking, tickets, inspo)" aria-label="Link"><input class="p-note full" value="${esc(p.note||'')}" placeholder="Note" aria-label="Note"><button type="button" class="x">Remove</button></div>`;
 
 function editDay(k){
