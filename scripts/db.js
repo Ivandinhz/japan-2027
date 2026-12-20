@@ -12,7 +12,8 @@
 //   node scripts/db.js delete todo/abc123
 //   node scripts/db.js backup backup/trip-data.json             saves everything to a file
 //
-// Data shape: shared collections days (id YYYY-MM-DD), bookings, expenses, ideas, todo, meta.
+// Data shape: shared by all six: days (id YYYY-MM-DD), ideas, todo, meta.
+// Per travel group: groups/<ivan-shae-joeyy|sammie-isaac-alex>/<bookings|expenses>/<id>.
 // Private, one area per person: private/<Ivan|Shae|Joeyy|Sammie|Isaac|Alex>/<bookings|refs|expenses|meta|receipts>/<id>.
 // Paths work for both, e.g. private/Ivan/bookings/jl52.
 
@@ -24,7 +25,8 @@ const PROJECT = 'japan-2027-idf';
 const COLS = ['days', 'bookings', 'expenses', 'ideas', 'todo', 'meta'];
 const PEOPLE = ['Ivan', 'Shae', 'Joeyy', 'Sammie', 'Isaac', 'Alex'];
 const PCOLS = ['bookings', 'refs', 'expenses', 'meta', 'receipts'];
-const ALL = [...COLS, ...PEOPLE.flatMap(p => PCOLS.map(c => `private/${p}/${c}`))];
+const GROUPS = ['ivan-shae-joeyy', 'sammie-isaac-alex'];
+const ALL = [...COLS, ...GROUPS.flatMap(g => ['bookings', 'expenses'].map(c => `groups/${g}/${c}`)), ...PEOPLE.flatMap(p => PCOLS.map(c => `private/${p}/${c}`))];
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
 
 function firebaseTools() {
@@ -79,12 +81,12 @@ async function list(tok, col) {
   } while (page);
   return out;
 }
-const check = p => { if (!/^([a-z]+|private\/(Ivan|Shae|Joeyy|Sammie|Isaac|Alex)\/[a-z]+)\/[^/]+$/.test(p || '')) throw new Error('Path must look like collection/id or private/Name/collection/id'); return p; };
+const check = p => { if (!/^([a-z]+|private\/(Ivan|Shae|Joeyy|Sammie|Isaac|Alex)\/[a-z]+|groups\/(ivan-shae-joeyy|sammie-isaac-alex)\/[a-z]+)\/[^/]+$/.test(p || '')) throw new Error('Path must look like collection/id or private/Name/collection/id'); return p; };
 const get = async (tok, p) => { const r = await fetch(`${BASE}/${check(p)}`, { headers: { Authorization: 'Bearer ' + tok } }); if (r.status === 404) return null; const j = await r.json(); if (!r.ok) throw new Error(`${r.status} ${j.error?.message || ''}`); return fromFields(j.fields || {}); };
 const setDoc = (tok, p, data) => call(tok, `${BASE}/${check(p)}`, { method: 'PATCH', body: JSON.stringify({ fields: toFields(data) }) });
 const unset = (tok, p, field) => call(tok, `${BASE}/${check(p)}?updateMask.fieldPaths=${encodeURIComponent('`' + field + '`')}`, { method: 'PATCH', body: JSON.stringify({ fields: {} }) });
 const del = (tok, p) => call(tok, `${BASE}/${check(p)}`, { method: 'DELETE' });
-module.exports = { token, list, get, setDoc, unset, del, PEOPLE };
+module.exports = { token, list, get, setDoc, unset, del, PEOPLE, GROUPS };
 
 if (require.main === module) (async () => {
   const [cmd, a, b] = process.argv.slice(2);

@@ -396,7 +396,7 @@ dialog.view img{width:100%;height:auto;border-radius:12px}
 </section>
 
 <footer class="band muted">
- <div class="wrap">Map links open Google Maps. Directions use public transport. Your booking refs, budget, private bookings, solo spends and receipt photos are only visible to you.
+ <div class="wrap">Map links open Google Maps. Directions use public transport. Bookings and spending are shared only within your travel group. Your booking refs, budget, private bookings, solo spends and receipt photos are only visible to you.
   <div class="foot-tools"><a href="#today" style="font-weight:700;color:var(--ai)">Emergency numbers</a><button type="button" id="signOut">Sign out on this device</button><label>Restore from backup file<input type="file" id="restore" accept="application/json" hidden></label></div></div>
 </footer>
 
@@ -591,7 +591,10 @@ function renderTodo(){
 }
 
 /* money */
-const CORE=CREW.filter(p=>p.core).map(p=>p.n);
+/* Two travel groups. Each sees only its own bookings and spending. */
+const GROUPS={'ivan-shae-joeyy':['Ivan','Shae','Joeyy'],'sammie-isaac-alex':['Sammie','Isaac','Alex']};
+const groupOf=n=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(n));
+let CORE=CREW.filter(p=>p.core).map(p=>p.n),GRP='groups/ivan-shae-joeyy/';
 const CATS=['Stay','Flights','Transport','Food','Activities','Shopping','Other'];
 const set=()=>S.meta.settings||{};
 const rate=()=>+set().rate>0?+set().rate:100;
@@ -684,7 +687,7 @@ function editExp(id,pre={}){
  const old=S.expenses[id];
  const tn=tokyoNow().k,dk=inTrip(tn)?tn:key(new Date());
  const x=old||{id:uid(),cur:'JPY',paidBy:me||'Ivan',cat:'',date:dk,...pre};
- if(!old&&!pre.split){const w=day(x.date).who||[];x.split=w.includes(x.paidBy)?[...w]:[x.paidBy]}
+ if(!old&&!pre.split){const w=(day(x.date).who||[]).filter(n=>CORE.includes(n));x.split=w.includes(x.paidBy)?[...w]:[x.paidBy]}
  const stayBk=Object.values(S.bookings).filter(b=>b.kind==='Stay');
  let cur=x.cur||'AUD',photo=null,catTouched=!!x.cat,itemRate=+x.rate>0?+x.rate:null;
  F.innerHTML=`<h3>${old?'Edit spend':'Log a spend'}</h3>
@@ -694,8 +697,8 @@ function editExp(id,pre={}){
   <div class="conv" id="conv" aria-live="polite"></div>
   ${field('f-title','What was it',x.title,'text','required placeholder="e.g. Ramen at Ichiran"')}
   <label>Type</label><div class="chips" id="f-cats">${CATS.map(c=>`<label><input type="radio" name="cat" value="${c}"${x.cat===c?' checked':''}>${c}</label>`).join('')}</div>
-  <div class="g2">${field('f-date','Date',x.date,'date')}<label>Paid by<select id="f-paid">${CREW.map(p=>`<option${x.paidBy===p.n?' selected':''}>${p.n}</option>`).join('')}</select></label></div>
-  <label>Split evenly between</label>${whoBoxes(x.split||[],'split')}
+  <div class="g2">${field('f-date','Date',x.date,'date')}<label>Paid by<select id="f-paid">${CREW.filter(p=>CORE.includes(p.n)).map(p=>`<option${x.paidBy===p.n?' selected':''}>${p.n}</option>`).join('')}</select></label></div>
+  <label>Split evenly between</label>${whoBoxes(x.split||[],'split',CORE)}
   <label id="bkWrap"${x.cat==='Stay'?'':' hidden'}>Which stay<select id="f-bk"><option value="">None</option>${stayBk.map(b=>`<option value="${esc(b.id)}"${x.bk===b.id?' selected':''}>${esc(b.title)}</option>`).join('')}</select></label>
   <label>Receipt photo (optional)</label>
   <div class="photo"><img id="f-prev" alt="Receipt preview" hidden><label class="ghost small" style="display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;padding:0 16px;min-height:40px;cursor:pointer;font-weight:700">${x.receipt?'Replace photo':'Add photo'}<input type="file" id="f-photo" accept="image/*" hidden></label><span class="muted" id="f-pmsg" style="font-size:14px"></span></div>
@@ -714,7 +717,7 @@ function editExp(id,pre={}){
  const setCat=c=>{const i=F.querySelector(`input[name=cat][value="${c}"]`);if(i)i.checked=true;$('bkWrap').hidden=c!=='Stay'};
  $('f-title').oninput=e=>{if(!catTouched){const g=guessCat(e.target.value);if(g)setCat(g)}};
  $('f-cats').onchange=e=>{catTouched=true;setCat(e.target.value);if(e.target.value==='Stay')F.querySelectorAll('input[name=split]').forEach(i=>i.checked=CORE.includes(i.value))};
- $('f-date').onchange=e=>{const w=day(e.target.value).who||[];const pb=$('f-paid').value;if(!old&&w.length)F.querySelectorAll('input[name=split]').forEach(i=>i.checked=w.includes(i.value)||i.value===pb)};
+ $('f-date').onchange=e=>{const w=(day(e.target.value).who||[]).filter(n=>CORE.includes(n));const pb=$('f-paid').value;if(!old&&w.length)F.querySelectorAll('input[name=split]').forEach(i=>i.checked=w.includes(i.value)||i.value===pb)};
  if(x.receipt&&rOwner(x)===me)receiptImg(x.receipt).then(u=>{if(u&&$('f-prev')){$('f-prev').src=u;$('f-prev').hidden=false}});
  $('f-photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('f-pmsg').textContent='Preparing photo…';
   try{photo=await shrink(f);$('f-prev').src=photo;$('f-prev').hidden=false;$('f-pmsg').textContent=''}catch(err){photo=null;$('f-pmsg').textContent=err.message}};
@@ -896,11 +899,11 @@ const RAW={};
 const mine=c=>`private/${me}/${c}`;
 function merge(){
  const g=c=>RAW[c]||{};
- const bk={};Object.values(g('bookings')).forEach(b=>bk[b.id]={...b});
+ const bk={};Object.values(g(GRP+'bookings')).forEach(b=>bk[b.id]={...b});
  Object.values(g(mine('bookings'))).forEach(b=>bk[b.id]={...b,priv:true});
  Object.values(g(mine('refs'))).forEach(x=>{if(bk[x.id]&&!bk[x.id].priv)bk[x.id].ref=x.ref});
  S.bookings=bk;
- const ex={};Object.values(g('expenses')).forEach(e=>ex[e.id]={...e});
+ const ex={};Object.values(g(GRP+'expenses')).forEach(e=>ex[e.id]={...e});
  Object.values(g(mine('expenses'))).forEach(e=>ex[e.id]={...e,priv:true});
  S.expenses=ex;
  const ms={...g('meta')},st={...(ms.settings||{id:'settings'})},pm=g(mine('meta')).settings;
@@ -910,16 +913,16 @@ const solo=e=>e&&e.paidBy===me&&(e.split||[]).length===1&&e.split[0]===me;
 function writes(col,id,data,prev){
  const P=c=>`private/${me}/${c}/${id}`,W=[];
  if(col==='bookings'){
-  if(!data){W.push([prev?.priv?P('bookings'):'bookings/'+id,null]);if(!prev?.priv)W.push([P('refs'),null]);return W}
+  if(!data){W.push([prev?.priv?P('bookings'):GRP+'bookings/'+id,null]);if(!prev?.priv)W.push([P('refs'),null]);return W}
   const{priv,ref,...rest}=data;
-  if(priv){W.push([P('bookings'),{...rest,ref:ref||''}]);if(prev&&!prev.priv)W.push(['bookings/'+id,null],[P('refs'),null])}
-  else{W.push(['bookings/'+id,rest],[P('refs'),ref?{id,ref}:null]);if(prev?.priv)W.push([P('bookings'),null])}
+  if(priv){W.push([P('bookings'),{...rest,ref:ref||''}]);if(prev&&!prev.priv)W.push([GRP+'bookings/'+id,null],[P('refs'),null])}
+  else{W.push([GRP+'bookings/'+id,rest],[P('refs'),ref?{id,ref}:null]);if(prev?.priv)W.push([P('bookings'),null])}
   return W}
  if(col==='expenses'){
-  if(!data)return[[prev?.priv?P('expenses'):'expenses/'+id,null]];
+  if(!data)return[[prev?.priv?P('expenses'):GRP+'expenses/'+id,null]];
   const{priv,...rest}=data;
-  if(solo(data)){W.push([P('expenses'),rest]);if(prev&&!prev.priv)W.push(['expenses/'+id,null])}
-  else{W.push(['expenses/'+id,rest]);if(prev?.priv)W.push([P('expenses'),null])}
+  if(solo(data)){W.push([P('expenses'),rest]);if(prev&&!prev.priv)W.push([GRP+'expenses/'+id,null])}
+  else{W.push([GRP+'expenses/'+id,rest]);if(prev?.priv)W.push([P('expenses'),null])}
   return W}
  if(col==='meta'&&id==='settings'&&data){const{budgets,...rest}=data,b=(budgets||{})[me];
   return[['meta/settings',rest],[P('meta'),b==null||b===''?null:{id:'settings',budget:+b}]]}
@@ -939,7 +942,7 @@ $('undo').onclick=()=>{if(!undoOp)return;const {col,id,prev}=undoOp;put(col,id,p
 /* dialog */
 const dlg=$('dlg'),F=$('dform');
 const field=(id,label,val,type='text',extra='')=>`<label>${label}<input id="${id}" type="${type}" value="${esc(val)}" ${extra}></label>`;
-const whoBoxes=(sel,name)=>`<div class="who">${CREW.map(p=>`<label><input type="checkbox" name="${name}" value="${p.n}"${sel.includes(p.n)?' checked':''}>${p.n}</label>`).join('')}</div>`;
+const whoBoxes=(sel,name,list=CREW.map(p=>p.n))=>`<div class="who">${CREW.filter(p=>list.includes(p.n)).map(p=>`<label><input type="checkbox" name="${name}" value="${p.n}"${sel.includes(p.n)?' checked':''}>${p.n}</label>`).join('')}</div>`;
 const checked=name=>[...F.querySelectorAll(`input[name=${name}]:checked`)].map(i=>i.value);
 const cityList=()=>`<datalist id="cityList">${[...new Set(['Tokyo','Fujikawaguchiko','Kyoto','Osaka','Nara','Nagano','Kanazawa','Nikko',...Object.values(S.days).map(d=>d.city).filter(Boolean)])].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
 const planRow=(p={})=>`<div class="prow"><input class="p-time" type="time" value="${esc(p.time||'')}" aria-label="Time"><input class="p-title" value="${esc(p.title||'')}" placeholder="What" aria-label="What"><input class="p-place full" value="${esc(p.place||'')}" placeholder="Place (for map + directions)" aria-label="Place"><input class="p-link full" value="${esc(p.link||'')}" placeholder="Link (booking, tickets, inspo)" aria-label="Link"><input class="p-note full" value="${esc(p.note||'')}" placeholder="Note" aria-label="Note"><button type="button" class="x">Remove</button></div>`;
@@ -972,7 +975,7 @@ function editBooking(id){
   <div class="g2">${field('f-when','When',b.when,'text','placeholder="e.g. 13–19 Jan"')}${field('f-ref','Booking ref (only you see it)',b.ref)}</div>
   ${field('f-detail','Details',b.detail)}${field('f-link','Link',b.link,'url','placeholder="https://"')}
   <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="f-priv" style="width:20px;height:20px;min-height:0"${b.priv||(!S.bookings[id]&&/Flight|Insurance/.test(b.kind))?' checked':''}>Only me. Hide this booking from the others.</label>
-  <div id="whoWrap"><label>Who it’s for</label>${whoBoxes(b.who||[],'bwho')}</div>
+  <div id="whoWrap"><label>Who it’s for</label>${whoBoxes(b.who||[],'bwho',CORE)}</div>
   <div id="stayAddr" class="g2">${field('f-addr','Address (English)',b.address)}${field('f-addrJa','Address in Japanese (for taxis)',b.addressJa,'text','lang="ja"')}</div>
   <div class="g2" id="stayDates">${field('f-from','Check-in date',b.from,'date','min="2027-01-01" max="2027-02-28"')}${field('f-to','Check-out date',b.to,'date','min="2027-01-01" max="2027-02-28"')}</div>
   <div class="g2" id="flyCodes">${field('f-num','Flight number',b.num,'text','placeholder="JL52"')}<div class="g2">${field('f-dep','From',b.dep,'text','placeholder="SYD" maxlength="4"')}${field('f-arr','To',b.arr,'text','placeholder="HND" maxlength="4"')}</div></div>
@@ -1037,8 +1040,8 @@ addEventListener('claude:export',e=>e.detail.setRows('#dayGrid',DATES.map(dt=>{c
  const timer=setTimeout(()=>status('Still loading… check your connection'),10000);
  try{db=await window.tripDB}catch(e){db=null}
  if(!db){clearTimeout(timer);status('Couldn’t connect to the planner');return}
- me=db.me;filter=me;budFor=me;$('filter').value=me;$('budFor').innerHTML=`<option>${esc(me)}</option>`;$('budFor').value=me;
- const PATHS=['days','ideas','todo','bookings','expenses','meta',...['bookings','refs','expenses','meta'].map(mine)];
+ me=db.me;CORE=GROUPS[groupOf(me)];GRP=`groups/${groupOf(me)}/`;filter=me;budFor=me;$('filter').value=me;$('budFor').innerHTML=`<option>${esc(me)}</option>`;$('budFor').value=me;
+ const PATHS=['days','ideas','todo',GRP+'bookings',GRP+'expenses','meta',...['bookings','refs','expenses','meta'].map(mine)];
  for(const col of PATHS){
   db.collection(col).onSnapshot(snap=>{
    clearTimeout(timer);const o={};

@@ -1,24 +1,30 @@
 rules_version = '2';
 // Each of the crew signs in with their own login, e.g. ivan@japan2027.trip.
-// Shared plans: any of the three can read and change them.
-// private/<Name>/...: only that person can read or change it.
+// Days, plans, ideas, checklist and the exchange rate: all six can read and change them.
+// groups/<group>/bookings|expenses: only that travel group.
+// private/<Name>/...: only that person.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function email() { return request.auth != null ? request.auth.token.email : ''; }
     function crew() {
-      return request.auth != null && request.auth.token.email in
-        ['ivan@japan2027.trip', 'shae@japan2027.trip', 'joeyy@japan2027.trip',
-         'sammie@japan2027.trip', 'isaac@japan2027.trip', 'alex@japan2027.trip'];
+      return email() in ['ivan@japan2027.trip', 'shae@japan2027.trip', 'joeyy@japan2027.trip',
+                         'sammie@japan2027.trip', 'isaac@japan2027.trip', 'alex@japan2027.trip'];
     }
-    function isPerson(name) {
-      return request.auth != null && request.auth.token.email == name.lower() + '@japan2027.trip';
+    function inGroup(g) {
+      return (g == 'ivan-shae-joeyy' && email() in ['ivan@japan2027.trip', 'shae@japan2027.trip', 'joeyy@japan2027.trip'])
+          || (g == 'sammie-isaac-alex' && email() in ['sammie@japan2027.trip', 'isaac@japan2027.trip', 'alex@japan2027.trip']);
     }
 
     match /private/{name}/{col}/{id} {
-      allow read, write: if isPerson(name);
+      allow read, write: if request.auth != null && email() == name.lower() + '@japan2027.trip';
+    }
+
+    match /groups/{g}/{col}/{id} {
+      allow read, write: if inGroup(g);
     }
 
     match /{col}/{id} {
-      allow read, write: if crew() && col != 'private';
+      allow read, write: if crew() && !(col in ['private', 'groups', 'bookings', 'expenses', 'receipts']);
     }
   }
 }
