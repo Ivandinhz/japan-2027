@@ -56,9 +56,9 @@ header .top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap
 .cities{margin-top:6px}
 .marks{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;margin-bottom:10px}
 .marks:empty{display:none}
-.mark{grid-row:1;justify-self:start;position:relative;white-space:nowrap;background:#fff;color:#15171c;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;text-decoration:none}
+.mark{justify-self:start;position:relative;white-space:nowrap;background:#fff;color:#15171c;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;text-decoration:none}
 .mark.r{justify-self:end}
-@media(max-width:700px){.mark{grid-row:auto;margin-bottom:6px}}
+@media(max-width:700px){.marks{grid-template-columns:minmax(0,1fr)}.marks .mark{grid-column:1/-1!important;justify-self:start}.mark::after,.mark.r::after{display:none}}
 .mark::after{content:"";position:absolute;left:14px;bottom:-7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
 .mark.r::after{left:auto;right:14px}
 .cell.flag{box-shadow:0 0 0 3px #fff}
@@ -200,6 +200,16 @@ tfoot td{font-weight:900;border-bottom:0}
 .pl{font-size:12px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-left:6px;white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 
+/* timeline bubbles */
+.marks{grid-auto-flow:row dense;row-gap:10px}
+.mark{display:grid;gap:1px;line-height:1.3;max-width:100%;align-self:end}
+.mark .mt{font-size:13px;font-weight:700}
+.mark.mvb{padding:6px 12px 7px;border-radius:14px}
+.mark .ml{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;white-space:nowrap}
+.mark .ml b{font-weight:700}
+.mark .md{display:none;font-size:11px;font-weight:700;color:#d93a2b;text-transform:uppercase;letter-spacing:.04em}
+@media(max-width:700px){.mark .md{display:block}.cmv{display:none!important}}
+.mark .ml .pl-ic{width:14px;height:14px;color:#5d6170}
 /* landing and flying out */
 .arrivals{background:var(--card);border-radius:18px;padding:16px 18px;margin-bottom:18px;box-shadow:var(--shadow)}
 .arr-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}
@@ -674,9 +684,29 @@ function dayStatus(n,k){
  if(anyone&&!(day(k).who||[]).includes(n))return'off';
  return'';
 }
+/* speech bubbles over the timeline: the day's flag plus who lands or flies out */
+const measure=(()=>{const c=document.createElement('canvas').getContext('2d');return(t,f)=>{c.font=f;return c.measureText(t).width}})();
+const FONT_B='700 13px -apple-system,BlinkMacSystemFont,system-ui,sans-serif',FONT_S='500 12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif';
+function renderMarks(){
+ const colW=($('cells').getBoundingClientRect().width||1100)/15,N15=DATES.length;
+ $('marks').innerHTML=DATES.map((dt,i)=>{
+  const k=key(dt),mv=moves(k),names=mv.map(x=>x.n.toLowerCase());
+  let m=day(k).mark||'';
+  if(m&&/land|fl(y|ies)\s*out|depart/i.test(m)&&names.some(n=>m.toLowerCase().includes(n)))m='';
+  if(!m&&!mv.length)return'';
+  const lines=mv.map(x=>({h:`${PLANE[x.dir]}<span><b>${esc(x.n)}</b> ${x.dir==='in'?'lands':'flies out'} ${esc(x.time||'')}</span>`,t:`${x.n} ${x.dir==='in'?'lands':'flies out'} ${x.time||''}`}));
+  const title=m||'';
+  const w=Math.max(title?measure(title,FONT_B):0,...lines.map(l=>measure(l.t,FONT_S)+18))+26;
+  const span=Math.min(N15,Math.max(1,Math.ceil(w/colW)));
+  const right=i+span>N15;
+  const col=right?`${Math.max(1,i+2-span)}/${i+2}`:`${i+1}/span ${span}`;
+  return `<a class="mark${right?' r':''}${lines.length?' mvb':''}" style="grid-column:${col}" href="#d-${k}"><span class="md">${WD[dt.getDay()]} ${dt.getDate()} Jan</span>${title?`<span class="mt">${esc(title)}</span>`:''}${lines.map(l=>`<span class="ml">${l.h}</span>`).join('')}</a>`;
+ }).join('');
+}
+let mkT;addEventListener('resize',()=>{clearTimeout(mkT);mkT=setTimeout(renderMarks,150)});
 function renderStrip(){
  const tk=key(new Date());
- $('marks').innerHTML=DATES.map((dt,i)=>{const k=key(dt),m=day(k).mark;return m?`<a class="mark${i>9?' r':''}" style="grid-column:${i>9?'1/'+(i+2):(i+1)+'/-1'}" href="#d-${k}">${esc(m)}</a>`:''}).join('');
+ renderMarks();
  $('cells').innerHTML=DATES.map(dt=>{const k=key(dt),d=day(k);
   return `<a class="cell${k===tk?' today':''}${d.mark?' flag':''}${dayStatus(filter,k)?' out':''}" style="${cv(d.city)}" href="#d-${k}" title="${esc(WD[dt.getDay()]+' '+dt.getDate()+' Jan · '+(d.city||'')+' · '+MODES[modeOf(d)])}"><span>${WD[dt.getDay()][0]}</span><b>${dt.getDate()}</b>${moves(k).length?`<span class="cmv">${moves(k).map(x=>`<i style="--c:${x.c}" title="${esc(x.n)} ${x.dir==='in'?'lands':'flies out'}">${PLANE[x.dir]}</i>`).join('')}</span>`:''}<i class="mk mk-${modeOf(d)}"></i></a>`}).join('');
  const runs=[];DATES.forEach((dt,i)=>{const c=day(key(dt)).city||'?';const r=runs[runs.length-1];if(r&&r.c===c)r.n++;else runs.push({c,i,n:1})});
