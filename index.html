@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Japan trip planner</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<meta name="theme-color" content="#d93a2b">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#121317);--ink:light-dark(#15171c,#f1efe9);--mute:light-dark(#5d6170,#a5a8b3);
@@ -201,6 +200,78 @@ tfoot td{font-weight:900;border-bottom:0}
 .pl{font-size:12px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-left:6px;white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 
+/* Apple Human Interface Guidelines layer: system type, grouped colours, materials, 44pt targets */
+:root{
+ --bg:light-dark(#f2f2f7,#000000);--card:light-dark(#ffffff,#1c1c1e);--card2:light-dark(#ffffff,#2c2c2e);
+ --ink:light-dark(#000000,#ffffff);--mute:light-dark(rgba(60,60,67,.62),rgba(235,235,245,.62));
+ --line:light-dark(rgba(60,60,67,.16),rgba(84,84,88,.6));--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));
+ --red:light-dark(#d93a2b,#ff5a47);--ai:light-dark(#007aff,#0a84ff);--grey:light-dark(#8e8e93,#8e8e93);
+ --focus:light-dark(rgba(0,122,255,.55),rgba(10,132,255,.7));
+ --shadow:light-dark(0 1px 2px rgba(0,0,0,.04),0 0 0 transparent);
+ --ease:cubic-bezier(.32,.72,0,1)}
+body{font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;letter-spacing:-.022em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+h1,h2,.thero .big,.fig .v,.day .cty,.next .ti,.tix b,.cell b,.taxi .ja,.taxi .ask{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue","Hiragino Sans",system-ui,sans-serif;font-weight:800;letter-spacing:-.025em}
+h2{font-size:clamp(28px,3.6vw,34px);font-weight:700}
+h3{font-size:20px;font-weight:600;letter-spacing:-.02em}
+[lang=ja]{letter-spacing:0}
+.muted,.empty{color:var(--mute)}
+button,select,input,textarea{font-size:17px;letter-spacing:-.022em}
+button{min-height:44px;font-weight:600;background:var(--red);color:#fff;transition:transform .2s var(--ease),opacity .2s,background-color .2s}
+button.small{min-height:36px;font-size:15px}
+button.ghost,.mode,.me button,.acts2 .gh{background:var(--fill);color:var(--ink);border:0;box-shadow:none}
+button.ghost{color:var(--ai)}
+.del{background:light-dark(rgba(255,59,48,.12),rgba(255,69,58,.2));border:0;color:light-dark(#ff3b30,#ff453a)}
+.acts2 a,.acts2 button{background:var(--ai);color:#fff;font-weight:600}
+@media(hover:hover){button:hover,.acts2 a:hover{opacity:.88}}
+@media(prefers-reduced-motion:no-preference){button:active,.acts2 a:active,.cell:active,.mark:active{transform:scale(.97);transition-duration:.08s}}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.day:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+input,select,textarea{background:var(--fill);border:0;border-radius:10px;padding:10px 12px;min-height:44px}
+input[type=checkbox],input[type=radio]{accent-color:var(--ai)}
+.todo input{accent-color:#34c759}
+/* cards: grouped inset style, no borders in light mode */
+.day,.b,.rc,.tcard,.fig,.prow,.sos a.num{border:0;background:var(--card);box-shadow:var(--shadow);border-radius:18px}
+.alt{background:light-dark(#e9e9ef,#0c0c0e)}
+.alt .day,.alt .b{background:var(--card)}
+.fig.main{box-shadow:none}
+.next{border:0;background:var(--card);box-shadow:inset 0 0 0 2px var(--red);border-radius:18px}
+.sos a.num{background:var(--card2)}
+.sos a.num.red{box-shadow:inset 0 0 0 1.5px var(--red)}
+.tcard .tcard,.tgrid .tcard .sos a.num{box-shadow:none}
+.who label,.chips label{border:0;background:var(--fill);min-height:44px}
+.chips label:has(input:checked){background:var(--ink);color:var(--bg)}
+.st,.pl,.ctag{border:0;background:var(--fill)}
+.st.booked{background:light-dark(rgba(52,199,89,.16),rgba(48,209,88,.22));color:light-dark(#248a3d,#30d158)}
+.st.tobook{background:light-dark(rgba(255,59,48,.12),rgba(255,69,58,.2));color:light-dark(#d70015,#ff6961)}
+.plans .links a,.stay a,.b .acts a{color:var(--ai)}
+td,th{border-color:var(--line)}
+/* navigation bar: translucent material with a sliding selection */
+.bar{background:light-dark(rgba(242,242,247,.78),rgba(0,0,0,.72));-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.bar{background:var(--bg)}}
+.bar nav{position:relative;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px;max-width:100%;padding:4px 0}
+.bar nav::-webkit-scrollbar{display:none}
+.bar nav a{flex:none}
+@media(max-width:760px){.bar nav{flex:1 1 100%;margin:0 calc(-1*max(5vw,16px));padding-left:max(5vw,16px);padding-right:max(5vw,16px)}}
+.bar nav a{position:relative;z-index:1;padding:0 14px;min-height:36px;display:inline-flex;align-items:center;border-radius:999px;font-weight:600;font-size:15px;white-space:nowrap;color:var(--ink);transition:color .2s}
+.bar nav a[aria-current=page]{color:#fff;box-shadow:none}
+.bar nav .ind{position:absolute;left:0;top:4px;height:36px;width:0;border-radius:999px;background:var(--red);z-index:0;pointer-events:none}
+/* sheets */
+dialog{background:var(--card);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+@media(prefers-reduced-motion:no-preference){dialog[open]::backdrop{animation:fadeIn .25s ease-out}}
+@keyframes fadeIn{from{opacity:0}}
+.dfoot{background:var(--card)}
+dialog form h3{font-size:22px;font-weight:700}
+@media(max-width:560px){
+ dialog:not(.taxi):not(.view){margin:auto 0 0;width:100%;max-width:100%;border-radius:22px 22px 0 0;max-height:92dvh;padding-bottom:env(safe-area-inset-bottom)}
+ dialog:not(.taxi):not(.view) form::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--line);margin:-8px auto 4px}
+}
+.fab{border-radius:999px;box-shadow:0 8px 24px rgba(217,58,43,.35),0 2px 6px rgba(0,0,0,.2);bottom:max(16px,calc(env(safe-area-inset-bottom) + 8px))}
+#gate input{border-radius:12px}
+#gate button{background:#fff;color:var(--red)}
+.idea button{background:#fff;color:#000}
+.pick button{background:#fff;color:#000}
+.tix{border-radius:16px}
+
 #gate{position:fixed;inset:0;z-index:50;background:var(--red);color:#fff;display:grid;place-items:center;padding:24px}
 #gate form{width:min(380px,100%);display:grid;gap:14px}
 #gate h1{font-size:clamp(36px,9vw,50px);white-space:nowrap}
@@ -304,7 +375,7 @@ dialog.view img{width:100%;height:auto;border-radius:12px}
 
 <div class="bar">
  <div class="wrap">
-  <nav><a href="#today">Today</a><a href="#days">Days</a><a href="#bookings">Bookings</a><a href="#money">Money</a><a href="#receipts">Receipts</a><a href="#ideas">Inspiration</a><a href="#checklist">Checklist</a></nav>
+  <nav><span class="ind" aria-hidden="true"></span><a href="#days">Days</a><a href="#today">Today</a><a href="#bookings">Bookings</a><a href="#money">Money</a><a href="#receipts">Receipts</a><a href="#ideas">Inspiration</a><a href="#checklist">Checklist</a></nav>
   <div class="me" id="me" role="group" aria-label="Signed in"></div>
   <button class="ghost small" id="undo" hidden>Undo</button>
   <span class="status" id="status">Loading your plans…</span>
@@ -417,6 +488,11 @@ dialog.view img{width:100%;height:auto;border-radius:12px}
 
 <dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
 
+<script type="module">
+import {animate,stagger} from 'https://cdn.jsdelivr.net/npm/motion@15.0.3/+esm';
+window.__motion={animate,stagger};
+document.dispatchEvent(new Event('motion-ready'));
+</script>
 <script>window.tripDB=new Promise(r=>window.__tripReady=r);
 document.addEventListener('click',async e=>{
  if(!e.target.closest('#signOut,[data-signout]'))return;
@@ -878,16 +954,43 @@ function render(){renderMe();renderStrip();renderDays();renderBookings();renderM
  paint();}
 
 /* pages */
-const VIEWS=['today','days','bookings','money','receipts','ideas','checklist'];
+const VIEWS=['days','today','bookings','money','receipts','ideas','checklist'];
 function route(){
- const h=location.hash.slice(1),v=VIEWS.includes(h)?h:h.startsWith('d-')?'days':inTrip(tokyoNow().k)?'today':'days';
+ const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'days';
  document.body.dataset.view=v;
  VIEWS.forEach(x=>$(x).hidden=x!==v);
  document.querySelectorAll('.bar nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  const el=h.startsWith('d-')&&$(h);
  if(el)el.scrollIntoView();else scrollTo(0,0);
+ moveInd();
 }
 addEventListener('hashchange',route);
+/* motion */
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const M=()=>window.__motion&&!RM.matches?window.__motion:null;
+const SPRING={type:'spring',visualDuration:.35,bounce:.12};
+function moveInd(instant){
+ const a=document.querySelector('.bar nav a[aria-current=page]'),ind=document.querySelector('.bar nav .ind');if(!a||!ind)return;
+ const to={x:a.offsetLeft,width:a.offsetWidth},m=M();
+ if(!m||instant||!ind.style.width){ind.style.width=to.width+'px';ind.style.transform=`translateX(${to.x}px)`;return}
+ m.animate(ind,to,SPRING);
+ a.scrollIntoView({block:'nearest',inline:'nearest',behavior:RM.matches?'auto':'smooth'});
+}
+function enterView(){
+ const m=M(),sec=$(document.body.dataset.view);moveInd();if(!m||!sec)return;
+ m.animate(sec,{opacity:[0,1]},{duration:.2,ease:'easeOut'});
+ const items=[...sec.querySelectorAll('.head,.day,.b,.rc,.idea,.tcard,.next,.fig,.todo li,.mgrid > div')].filter(x=>x.getBoundingClientRect().top<innerHeight+40).slice(0,16);
+ if(items.length)m.animate(items,{opacity:[0,1],y:[14,0]},{...SPRING,bounce:0,delay:m.stagger(.035)});
+}
+addEventListener('hashchange',enterView);
+addEventListener('resize',()=>moveInd(true));
+document.addEventListener('motion-ready',()=>{moveInd(true);const f=$('fab'),m=M();if(m&&f)m.animate(f,{scale:[.6,1],opacity:[0,1]},{type:'spring',visualDuration:.4,bounce:.3,delay:.3})});
+/* dialogs open as a sheet on phones, a card on wider screens */
+const _close=HTMLDialogElement.prototype.close;
+function sheetIn(){const m=M();if(!m){dlg.style.transform='';dlg.style.opacity='';return}const phone=innerWidth<=560&&!dlg.classList.contains('taxi')&&!dlg.classList.contains('view');
+ m.animate(dlg,phone?{y:['100%',0]}:{opacity:[0,1],scale:[.96,1]},phone?{type:'spring',visualDuration:.4,bounce:0}:{...SPRING,bounce:.08})}
+function sheetOut(){const m=M();if(!m||!dlg.open)return _close.call(dlg);const phone=innerWidth<=560&&!dlg.classList.contains('taxi')&&!dlg.classList.contains('view');
+ m.animate(dlg,phone?{y:'100%'}:{opacity:0,scale:.97},{duration:.18,ease:'easeIn'}).then(()=>{_close.call(dlg);dlg.style.transform='';dlg.style.opacity=''})}
 setTimeout(route);
 render();
 
@@ -941,6 +1044,7 @@ $('undo').onclick=()=>{if(!undoOp)return;const {col,id,prev}=undoOp;put(col,id,p
 
 /* dialog */
 const dlg=$('dlg'),F=$('dform');
+dlg.close=function(v){sheetOut(v)};
 const field=(id,label,val,type='text',extra='')=>`<label>${label}<input id="${id}" type="${type}" value="${esc(val)}" ${extra}></label>`;
 const whoBoxes=(sel,name,list=CREW.map(p=>p.n))=>`<div class="who">${CREW.filter(p=>list.includes(p.n)).map(p=>`<label><input type="checkbox" name="${name}" value="${p.n}"${sel.includes(p.n)?' checked':''}>${p.n}</label>`).join('')}</div>`;
 const checked=name=>[...F.querySelectorAll(`input[name=${name}]:checked`)].map(i=>i.value);
@@ -999,7 +1103,7 @@ function editIdea(id){
  if($('del'))$('del').onclick=()=>{put('ideas',i.id,null);dlg.close()};
  open();
 }
-function open(){$('cancel').onclick=()=>dlg.close();
+function open(){$('cancel').onclick=()=>dlg.close();setTimeout(sheetIn);
  F.addEventListener('click',e=>{if(e.target.classList.contains('x'))e.target.closest('.prow').remove()});
  dlg.showModal()}
 
@@ -1047,7 +1151,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#dayGrid',DATES.map(dt=>{c
    clearTimeout(timer);const o={};
    snap.docs.forEach(d=>{const v={...d.data()};const id=v.id||d.id||v.date;v.id=id;o[id]=v});
    RAW[col]=o;if(['days','ideas','todo'].includes(col))S[col]=o;else merge();loaded[col]=1;render();
-   if(Object.keys(loaded).length===PATHS.length)status(undoOp?$('status').textContent:'Up to date');
+   if(Object.keys(loaded).length===PATHS.length){if(!window.__shown){window.__shown=1;enterView()}status(undoOp?$('status').textContent:'Up to date')}
   },()=>{clearTimeout(timer);status('Couldn’t load saved plans')});
  }
 })();
