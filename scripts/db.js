@@ -22,7 +22,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 
 const PROJECT = 'japan-2027-idf';
-const COLS = ['days', 'bookings', 'expenses', 'ideas', 'todo', 'meta'];
+const COLS = ['days', 'bookings', 'expenses', 'ideas', 'todo', 'meta', 'travel'];
 const PEOPLE = ['Ivan', 'Shae', 'Joeyy', 'Sammie', 'Isaac', 'Alex'];
 const PCOLS = ['bookings', 'refs', 'expenses', 'meta', 'receipts'];
 const GROUPS = ['ivan-shae-joeyy', 'sammie-isaac-alex'];

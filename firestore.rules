@@ -23,8 +23,14 @@ service cloud.firestore {
       allow read, write: if inGroup(g);
     }
 
+    // When each person lands and flies out: everyone reads, only that person writes.
+    match /travel/{name} {
+      allow read: if crew();
+      allow write: if request.auth != null && email() == name.lower() + '@japan2027.trip';
+    }
+
     match /{col}/{id} {
-      allow read, write: if crew() && !(col in ['private', 'groups', 'bookings', 'expenses', 'receipts']);
+      allow read, write: if crew() && !(col in ['private', 'groups', 'bookings', 'expenses', 'receipts', 'travel']);
     }
   }
 }

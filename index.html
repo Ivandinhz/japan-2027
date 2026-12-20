@@ -200,6 +200,21 @@ tfoot td{font-weight:900;border-bottom:0}
 .pl{font-size:12px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-left:6px;white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 
+/* landing and flying out */
+.arrivals{background:var(--card);border-radius:18px;padding:16px 18px;margin-bottom:18px;box-shadow:var(--shadow)}
+.arr-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.arr-h .muted{font-size:13px}
+.arr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 18px}
+.arr-r{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 10px;align-items:center;padding:8px 0;border-top:.5px solid var(--line);font-size:15px}
+.arr-r .leg{grid-column:2;font-size:14px}
+.arr-r .leg a{color:var(--ink);font-weight:600;text-decoration:none}
+.arr-r.none{opacity:.55}
+.mvs{display:grid;gap:6px}
+.mv{display:flex;gap:8px;align-items:center;font-size:14px;line-height:1.3;background:var(--fill);border-radius:12px;padding:6px 10px 6px 6px}
+.mv .av{width:24px;height:24px;font-size:11px;flex:none}
+.mv.in{box-shadow:inset 3px 0 0 #34c759}.mv.out{box-shadow:inset 3px 0 0 var(--grey)}
+.cmv{display:flex;justify-content:center;gap:1px;flex-wrap:wrap}
+.cmv i{font-style:normal;font-size:10px;font-weight:800;line-height:14px;width:14px;height:14px;border-radius:50%;background:var(--c);color:#fff;border:1px solid rgba(255,255,255,.8)}
 /* days someone isn't in: still visible, faded */
 .day.out{opacity:.5;filter:grayscale(.9);transition:opacity .25s,filter .25s}
 @media(hover:hover){.day.out:hover{opacity:.85;filter:grayscale(.4)}}
@@ -402,6 +417,7 @@ dialog.view img{width:100%;height:auto;border-radius:12px}
     <select id="filter" style="width:auto"></select>
    </div>
   </div>
+  <div class="arrivals" id="arrivals" aria-label="When everyone lands and flies out"></div>
   <div class="days" id="dayGrid"></div>
  </div>
 </section>
@@ -560,7 +576,7 @@ const dir=(a,b,city)=>'https://www.google.com/maps/dir/?api=1&travelmode=transit
 
 let db=null,showRefs=false,filter='all',undoOp=null,allBk=false;
 let me=null;
-const S={days:{},bookings:{},ideas:{},todo:{},expenses:{},meta:{}};
+const S={days:{},bookings:{},ideas:{},todo:{},expenses:{},meta:{},travel:{}};
 const loaded={};
 
 /* countdown */
@@ -611,9 +627,40 @@ function inJapan(n){
  const outs=fl.filter(b=>JPAIR.test(String(b.dep||'').toUpperCase())).map(b=>jDates(b.when)[0]).filter(Boolean).sort();
  return{from:ins[0]||null,to:outs[outs.length-1]||null};
 }
+/* landing and flying-out times, shared with everyone (no refs or seats) */
+const AIR={HND:'Haneda',NRT:'Narita',KIX:'Kansai',ITM:'Itami',NGO:'Chubu',CTS:'New Chitose',FUK:'Fukuoka',OKA:'Okinawa'};
+const jTimes=s=>[...String(s||'').matchAll(/(\d{1,2}(?::\d{2})?\s*[ap]m)/gi)].map(m=>m[1].replace(/\s/g,'').toLowerCase());
+function myTravel(){
+ const fl=Object.values(S.bookings).filter(b=>b.kind==='Flight'&&(b.who||[]).includes(me));
+ const ins=fl.filter(b=>JPAIR.test(String(b.arr||'').toUpperCase())).map(b=>({date:jDates(b.when).pop(),time:jTimes(b.when).pop()||'',air:String(b.arr).toUpperCase(),num:b.num||''})).filter(x=>x.date).sort((a,b)=>a.date.localeCompare(b.date));
+ const outs=fl.filter(b=>JPAIR.test(String(b.dep||'').toUpperCase())).map(b=>({date:jDates(b.when)[0],time:jTimes(b.when)[0]||'',air:String(b.dep).toUpperCase(),num:b.num||''})).filter(x=>x.date).sort((a,b)=>a.date.localeCompare(b.date));
+ return ins.length||outs.length?{id:me,name:me,in:ins[0]||null,out:outs[outs.length-1]||null}:null;
+}
+let travelSent='';
+function syncTravel(){
+ if(!db||!me)return;const t=myTravel(),cur=S.travel[me]||null,j=JSON.stringify(t);
+ if(j===JSON.stringify(cur)||j===travelSent)return;travelSent=j;
+ (t?db.doc('travel/'+me).set(t):db.doc('travel/'+me).delete()).catch(()=>{travelSent=''});
+}
+const tAir=a=>AIR[a]||a||'';
+function moves(k){
+ const out=[];
+ for(const p of CREW){const t=p.n===me?myTravel():S.travel[p.n];if(!t)continue;
+  if(t.in&&t.in.date===k)out.push({n:p.n,c:p.c,dir:'in',...t.in});
+  if(t.out&&t.out.date===k)out.push({n:p.n,c:p.c,dir:'out',...t.out})}
+ return out.sort((a,b)=>(a.dir==='in'?0:1)-(b.dir==='in'?0:1));
+}
+const moveLine=x=>`<span class="mv ${x.dir}" style="--c:${x.c}"><span class="av" style="--c:${x.c}">${x.n[0]}</span><span><b>${esc(x.n)}</b> ${x.dir==='in'?'lands':'flies out'}${x.time?' '+esc(x.time):''}${x.air?` <span class="muted">· ${esc(tAir(x.air))}</span>`:''}</span></span>`;
+function renderArrivals(){
+ const rows=CREW.map(p=>({p,t:p.n===me?myTravel():S.travel[p.n]}));
+ $('arrivals').innerHTML=`<div class="arr-h"><h3>Landing and flying out</h3><span class="muted">Fills in when each person adds their flights</span></div><div class="arr-g">${rows.map(({p,t})=>`<div class="arr-r${t?'':' none'}"><span class="av" style="--c:${p.c}">${p.n[0]}</span><b>${esc(p.n)}</b>
+  ${t?`<span class="leg">${t.in?`<a href="#d-${t.in.date}">↓ ${esc(dlabel(t.in.date))}${t.in.time?', '+esc(t.in.time):''}</a> <span class="muted">${esc(tAir(t.in.air))}</span>`:'<span class="muted">Landing not added</span>'}</span>
+  <span class="leg">${t.out?`<a href="#d-${t.out.date}">↑ ${esc(dlabel(t.out.date))}${t.out.time?', '+esc(t.out.time):''}</a> <span class="muted">${esc(tAir(t.out.air))}</span>`:'<span class="muted">Flight home not added</span>'}</span>`:'<span class="leg muted">No flights added yet</span>'}</div>`).join('')}</div>`;
+}
 function dayStatus(n,k){
  if(!n||n==='all')return'';
  const w=inJapan(n);
+ if(!w.from&&!w.to&&S.travel[n]){w.from=S.travel[n].in?.date||null;w.to=S.travel[n].out?.date||null}
  if(w.from&&k<w.from)return'before';
  if(w.to&&k>w.to)return'after';
  const anyone=DATES.some(dt=>(day(key(dt)).who||[]).includes(n));
@@ -624,7 +671,7 @@ function renderStrip(){
  const tk=key(new Date());
  $('marks').innerHTML=DATES.map((dt,i)=>{const k=key(dt),m=day(k).mark;return m?`<a class="mark${i>9?' r':''}" style="grid-column:${i>9?'1/'+(i+2):(i+1)+'/-1'}" href="#d-${k}">${esc(m)}</a>`:''}).join('');
  $('cells').innerHTML=DATES.map(dt=>{const k=key(dt),d=day(k);
-  return `<a class="cell${k===tk?' today':''}${d.mark?' flag':''}${dayStatus(filter,k)?' out':''}" style="${cv(d.city)}" href="#d-${k}" title="${esc(WD[dt.getDay()]+' '+dt.getDate()+' Jan · '+(d.city||'')+' · '+MODES[modeOf(d)])}"><span>${WD[dt.getDay()][0]}</span><b>${dt.getDate()}</b><i class="mk mk-${modeOf(d)}"></i></a>`}).join('');
+  return `<a class="cell${k===tk?' today':''}${d.mark?' flag':''}${dayStatus(filter,k)?' out':''}" style="${cv(d.city)}" href="#d-${k}" title="${esc(WD[dt.getDay()]+' '+dt.getDate()+' Jan · '+(d.city||'')+' · '+MODES[modeOf(d)])}"><span>${WD[dt.getDay()][0]}</span><b>${dt.getDate()}</b>${moves(k).length?`<span class="cmv">${moves(k).map(x=>`<i style="--c:${x.c}" title="${esc(x.n)} ${x.dir==='in'?'lands':'flies out'}">${x.dir==='in'?'↓':'↑'}</i>`).join('')}</span>`:''}<i class="mk mk-${modeOf(d)}"></i></a>`}).join('');
  const runs=[];DATES.forEach((dt,i)=>{const c=day(key(dt)).city||'?';const r=runs[runs.length-1];if(r&&r.c===c)r.n++;else runs.push({c,i,n:1})});
  $('cities').innerHTML=runs.map(r=>`<div class="city" style="grid-column:${r.i+1}/span ${r.n};${cv(r.c==='?'?'':r.c)}" title="${esc(r.c)}">${esc(r.c)}</div>`).join('');
  const legs=runs.map(r=>r.c).filter(c=>c!=='?');
@@ -649,6 +696,7 @@ function renderDays(){
   const route=places.length>1?`<a class="small" href="https://www.google.com/maps/dir/${places.map(p=>encodeURIComponent(p+', '+(d.city||'Japan'))).join('/')}" target="_blank" rel="noopener" style="align-self:center;font-size:14px;font-weight:700">Day route</a>`:'';
   return `<article class="day${ds?' out':''}" id="d-${k}" style="${cv(d.city)}">
    <div class="dh"><div><div class="date">${WD[dt.getDay()]} ${dt.getDate()} Jan · day ${DATES.indexOf(dt)+1}</div><div class="cty">${esc(d.city||'Pick a city')}</div></div><span class="tag m-${m}">${MODES[m]}</span></div>
+   ${moves(k).length?`<div class="mvs">${moves(k).map(moveLine).join('')}</div>`:''}
    ${ds?`<div class="away">${esc(filter)} ${ds==='before'?'hasn’t landed yet':ds==='after'?'has flown home':'isn’t in this day'}</div>`:''}
    <div class="wxrow">${wxChip(k,d.city)}</div>
    <div class="crew">${CREW.map(p=>`<span class="av${who.includes(p.n)?'':' off'}${p.n===me?' you':''}" style="--c:${p.c}" title="${p.n}${who.includes(p.n)?'':' (not in)'}">${p.n[0]}</span>`).join('')}</div>
@@ -964,7 +1012,7 @@ function viewReceipt(rid){
   $('dlg').addEventListener('close',()=>$('dlg').classList.remove('view'),{once:true});open()});
 }
 
-function render(){renderMe();renderStrip();renderDays();renderBookings();renderMoney();renderIdeas();renderTodo();renderToday();renderReceipts()}
+function render(){renderArrivals();renderMe();renderStrip();renderDays();renderBookings();renderMoney();renderIdeas();renderTodo();renderToday();renderReceipts()}
 /* light / dark */
 {const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
  const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
@@ -1192,12 +1240,12 @@ addEventListener('claude:export',e=>e.detail.setRows('#dayGrid',DATES.map(dt=>{c
  try{db=await window.tripDB}catch(e){db=null}
  if(!db){clearTimeout(timer);status('Couldn’t connect to the planner');return}
  me=db.me;CORE=GROUPS[groupOf(me)];GRP=`groups/${groupOf(me)}/`;filter=me;budFor=me;$('filter').value=me;$('budFor').innerHTML=`<option>${esc(me)}</option>`;$('budFor').value=me;
- const PATHS=['days','ideas','todo',GRP+'bookings',GRP+'expenses','meta',...['bookings','refs','expenses','meta'].map(mine)];
+ const PATHS=['days','ideas','todo','travel',GRP+'bookings',GRP+'expenses','meta',...['bookings','refs','expenses','meta'].map(mine)];
  for(const col of PATHS){
   db.collection(col).onSnapshot(snap=>{
    clearTimeout(timer);const o={};
    snap.docs.forEach(d=>{const v={...d.data()};const id=v.id||d.id||v.date;v.id=id;o[id]=v});
-   RAW[col]=o;if(['days','ideas','todo'].includes(col))S[col]=o;else merge();loaded[col]=1;render();
+   RAW[col]=o;if(['days','ideas','todo','travel'].includes(col))S[col]=o;else merge();loaded[col]=1;if(loaded.travel&&loaded[mine('bookings')])syncTravel();render();
    if(Object.keys(loaded).length===PATHS.length){if(!window.__shown){window.__shown=1;enterView()}status(undoOp?$('status').textContent:'Up to date')}
   },()=>{clearTimeout(timer);status('Couldn’t load saved plans')});
  }
