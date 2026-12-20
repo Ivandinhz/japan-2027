@@ -10,4 +10,6 @@ export const firebaseConfig = {
 };
 // Each person signs in as <name>@japan2027.trip, e.g. ivan@japan2027.trip.
 export const TRIP_DOMAIN = 'japan2027.trip';
+// Kept so a stale cached copy of the old page still loads and can sign out.
+export const TRIP_EMAIL = 'crew@japan2027.trip';
 export const CREW_LOGINS = ['Ivan', 'Shae', 'Joeyy', 'Sammie', 'Isaac', 'Alex'];

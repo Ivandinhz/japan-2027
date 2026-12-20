@@ -417,12 +417,19 @@ dialog.view img{width:100%;height:auto;border-radius:12px}
 
 <dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
 
-<script>window.tripDB=new Promise(r=>window.__tripReady=r);</script>
+<script>window.tripDB=new Promise(r=>window.__tripReady=r);
+document.addEventListener('click',async e=>{
+ if(!e.target.closest('#signOut,[data-signout]'))return;
+ e.stopImmediatePropagation();
+ try{if(window.__signOut)await window.__signOut()}catch(x){}
+ try{indexedDB.deleteDatabase('firebaseLocalStorageDb')}catch(x){}
+ location.reload()},true);
+</script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {initializeFirestore,collection,onSnapshot,doc,getDoc,setDoc,deleteDoc,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import {firebaseConfig,TRIP_DOMAIN,CREW_LOGINS} from './firebase-config.js';
+import {firebaseConfig,TRIP_DOMAIN,CREW_LOGINS} from './firebase-config.js?v=2';
 const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=initializeFirestore(app,{ignoreUndefinedProperties:true});
 const api={
  me:null,
@@ -443,7 +450,7 @@ document.getElementById('gateForm').onsubmit=async e=>{e.preventDefault();err.te
  if(!who){err.textContent='Pick your name first.';return}
  try{await signInWithEmailAndPassword(auth,who.toLowerCase()+'@'+TRIP_DOMAIN,document.getElementById('gatePw').value)}
  catch(x){err.textContent=x.code==='auth/too-many-requests'?'Too many tries. Wait a minute and try again.':'That password didn’t work for '+who+'.'}};
-document.getElementById('signOut').onclick=()=>signOut(auth).then(()=>location.reload());
+window.__signOut=()=>signOut(auth);
 document.getElementById('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;
  if(!confirm('Copy everything in '+f.name+' into the planner? Items with the same name get replaced.'))return;
  const data=JSON.parse(await f.text());let b=writeBatch(fs),n=0;
@@ -995,7 +1002,6 @@ function open(){$('cancel').onclick=()=>dlg.close();
 
 /* events */
 document.addEventListener('click',e=>{
- if(e.target.closest('[data-signout]')){$('signOut').click();return}
  const tx=e.target.closest('[data-taxi]');if(tx){e.preventDefault();taxiCard(tx.dataset.taxi);return}
  const vw=e.target.closest('[data-rview]');if(vw){viewReceipt(vw.dataset.rview);return}
  const ab=e.target.closest('[data-allbk]');if(ab){allBk=ab.dataset.allbk==='1';renderBookings();return}
