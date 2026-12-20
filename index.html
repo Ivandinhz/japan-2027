@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japan trip planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121317);--ink:light-dark(#15171c,#f1efe9);--mute:light-dark(#5d6170,#a5a8b3);
+--line:light-dark(#e6e3dc,#2a2c33);--card:light-dark(#faf8f4,#1a1b20);
+--red:light-dark(#d93a2b,#c9331f);--ai:light-dark(#2f4b7c,#6f8fc9);--gold:#f2b705;--grey:light-dark(#8a8d96,#6c6f78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:900}
+h1{font-size:clamp(36px,6vw,56px);letter-spacing:.02em;display:flex;align-items:center;gap:.3em}
+.flag-jp{display:inline-block;width:1.15em;height:.77em;background:#fff radial-gradient(circle,#d93a2b 0 .2em,transparent calc(.2em + .5px));border-radius:.12em;box-shadow:0 .06em .14em rgba(0,0,0,.25);transform:rotate(-8deg);transform-origin:left bottom;animation:wave 3s ease-in-out infinite}
+@keyframes wave{50%{transform:rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.flag-jp{animation:none}}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:20px;font-weight:700}
+a{color:inherit}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;background:var(--ink);color:var(--bg);font-weight:700}
+button.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+button.small{min-height:36px;padding:0 14px;font-size:14px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.day:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.muted{color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* hero */
+header{background:var(--red);color:#fff}
+header .top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:end}
+@media(max-width:760px){header .top{grid-template-columns:minmax(0,1fr)}}
+.sub{font-size:18px;margin-top:10px;opacity:.92}
+.count{font-size:15px;margin-top:14px;display:inline-block;background:rgba(0,0,0,.18);padding:6px 14px;border-radius:999px}
+.tickets{display:grid;gap:10px}
+.tix{background:#fff;color:#15171c;border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;position:relative}
+.tix::before,.tix::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--red);top:50%;margin-top:-8px}
+.tix::before{left:-8px}.tix::after{right:-8px}
+.tix b{font-size:22px;font-weight:900}
+.tix .fl{grid-column:1/-1;font-size:13px;color:#5d6170}
+.tix .arr{text-align:center;color:#5d6170;font-size:13px}
+.strip{margin-top:32px}
+.cells,.cities{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px}
+.cell{border-radius:8px;min-height:74px;padding:6px 4px;text-align:center;background:var(--cc);color:var(--cf);text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;font-size:13px;border:2px solid rgba(255,255,255,.35)}
+.cell b{font-size:clamp(16px,2.4vw,24px);font-weight:900;line-height:1}
+.cell.today{border-color:#fff;box-shadow:0 0 0 2px #15171c}
+.mk{display:block;width:8px;height:8px;margin:0 auto;border-radius:50%;background:currentColor}.mk-own{background:transparent;border:1.5px solid currentColor}.mk-travel{border-radius:1px;transform:rotate(45deg)}.mk-group{width:16px;border-radius:4px}
+.m-together{background:#15171c}.m-own{background:var(--ai)}.m-group{background:var(--gold);color:#15171c}.m-travel{background:rgba(255,255,255,.25)}
+.cities{margin-top:6px}
+.marks{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;margin-bottom:10px}
+.marks:empty{display:none}
+.mark{grid-row:1;justify-self:start;position:relative;white-space:nowrap;background:#fff;color:#15171c;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;text-decoration:none}
+.mark.r{justify-self:end}
+@media(max-width:700px){.mark{grid-row:auto;margin-bottom:6px}}
+.mark::after{content:"";position:absolute;left:14px;bottom:-7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+.mark.r::after{left:auto;right:14px}
+.cell.flag{box-shadow:0 0 0 3px #fff}
+.city{border-top:5px solid var(--cc);padding-top:4px;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:16px;font-size:14px}
+.key span{display:inline-flex;align-items:center;gap:6px}.key .sw{width:14px;height:14px;border-radius:4px;background:var(--c);border:1.5px solid rgba(255,255,255,.6)}.key .mk{margin:0}
+.route{margin-top:14px;font-size:15px}
+.route a{color:#fff}
+
+/* toolbar */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap;padding:8px max(5vw,16px)}
+.bar nav{display:flex;gap:4px 16px;flex-wrap:wrap}
+.bar nav a{text-decoration:none;font-weight:700;padding:10px 0}
+.bar .status{margin-left:auto;font-size:14px;color:var(--mute)}
+.crew{display:flex;gap:6px;flex-wrap:wrap}
+.av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:13px;font-weight:700;color:#fff;background:var(--c)}
+.av.off{opacity:.25}
+
+/* days */
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;scroll-margin-top:80px}
+.day{border-top:0;overflow:hidden}
+.day .dh{display:flex;justify-content:space-between;gap:8px;align-items:start;background:var(--cc);color:var(--cf);margin:-16px -16px 4px;padding:14px 16px 16px}
+.day .date{font-size:14px;opacity:.85}
+.dh .tag,.dh .tag.m-travel{background:rgba(255,255,255,.92);color:#15171c}
+.day .cty{font-size:24px;font-weight:900;line-height:1.1}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;color:#fff;white-space:nowrap}
+.tag.m-travel{background:var(--grey)}
+.draft{font-size:13px;color:var(--mute);font-style:italic}
+.plans{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.plans li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;font-size:15px;line-height:1.35}
+.plans .t{color:var(--mute);font-size:14px;padding-top:1px}
+.plans .links{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:2px}
+.plans .links a{color:var(--red);font-weight:700}
+.plans .nt{font-size:14px;color:var(--mute)}
+.stay{font-size:14px;border-top:1px dashed var(--line);padding-top:8px}
+.day .foot{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.empty{color:var(--mute);font-size:15px}
+
+/* bookings */
+.bk{display:grid;gap:10px}
+.b{display:grid;grid-template-columns:110px minmax(0,1.6fr) minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+@media(max-width:700px){.b{grid-template-columns:minmax(0,1fr) auto}.b .k{grid-column:1/-1}}
+.b .k{font-size:13px;font-weight:700;color:var(--mute)}
+.b .ti{font-weight:700}
+.b .d{font-size:14px;color:var(--mute)}
+.ref{font-variant-numeric:tabular-nums;letter-spacing:.04em;font-weight:700}
+.st{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.st.booked{color:#1d8a52}.st.tobook{color:var(--red)}
+.b .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:end}
+
+/* ideas */
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.idea{border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--ai);color:#fff}
+.idea:nth-child(3n+2){background:#15171c}
+.idea:nth-child(3n){background:var(--red)}
+.idea .c{font-size:13px;opacity:.85}
+.idea p{margin:0;font-size:15px;opacity:.92}
+.idea .row a{font-weight:700;font-size:14px}
+.idea select{background:rgba(255,255,255,.15);border:0;border-radius:999px;min-height:36px;padding:0 10px;color:#fff;font-size:14px}
+.idea select option{color:#15171c}
+.idea button{background:#fff;color:#15171c}
+
+/* checklist */
+.todo{list-style:none;padding:0;margin:0;display:grid;gap:4px;max-width:760px}
+.todo li{display:flex;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.todo input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.todo .done{text-decoration:line-through;color:var(--mute)}
+.todo .tx{flex:1}
+.todo button{background:transparent;color:var(--mute);padding:0 10px;min-height:36px}
+.add{display:flex;gap:8px;margin-top:12px;max-width:760px}
+.add input{flex:1}
+
+input,select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;width:100%}
+textarea{min-height:70px}
+.alt{background:var(--card)}
+
+/* dialog */
+dialog{border:0;border-radius:18px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(10,10,14,.55)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:520px){.g2{grid-template-columns:minmax(0,1fr)}}
+.who{display:flex;gap:8px;flex-wrap:wrap}
+.who label{display:flex;gap:6px;align-items:center;font-weight:500;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px}
+.who input{width:18px;height:18px;min-height:0}
+.prow{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px;grid-template-columns:90px minmax(0,1fr);background:var(--card)}
+.prow .full{grid-column:1/-1}
+.prow .x{justify-self:end;grid-column:1/-1;background:transparent;color:var(--red);min-height:32px;padding:0}
+.dfoot{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;position:sticky;bottom:0;background:var(--bg);padding-top:8px}
+.del{background:transparent;color:var(--red);border:1.5px solid var(--red)}
+footer{font-size:14px}
+[hidden]{display:none!important}
+.mode{min-height:36px;padding:0 14px;font-size:14px;background:transparent;color:var(--ink);border:1.5px solid var(--line);display:inline-flex;gap:6px;align-items:center}
+.mode svg{width:16px;height:16px}
+.me{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.me .lbl{font-size:14px;color:var(--mute)}
+.me button{min-height:36px;padding:4px 12px 4px 4px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:inherit;display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:14px}
+.me button.all{padding:4px 12px}
+.me button[aria-pressed=true]{border-color:var(--c,var(--red));box-shadow:inset 0 0 0 1.5px var(--c,var(--red))}
+.me .av{width:26px;height:26px;font-size:12px}
+.av.you{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c)}
+.pick{background:rgba(0,0,0,.18);border-radius:14px;padding:12px 16px;margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pick button{background:#fff;color:#15171c;border:0}
+.tix.none{grid-template-columns:minmax(0,1fr);font-size:15px}
+.fornote{font-size:14px;margin:-6px 0 14px}
+.fornote button{background:none;border:0;color:var(--ai);font-weight:700;padding:0;min-height:0;text-decoration:underline;cursor:pointer}
+.b .for{font-size:13px;color:var(--mute);margin-top:2px}
+.bar nav a[aria-current=page]{color:var(--red);box-shadow:inset 0 -3px 0 var(--red)}
+body:not([data-view=days]) header{padding-block:18px}
+body:not([data-view=days]) header h1{font-size:clamp(26px,4vw,34px)}
+body:not([data-view=days]) header .pick,body:not([data-view=days]) header .tickets,body:not([data-view=days]) header .strip,body:not([data-view=days]) header .sub{display:none}
+body:not([data-view=days]) header .count{margin-top:8px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:32px}
+.fig{border-radius:16px;padding:18px;background:var(--card);border:1px solid var(--line)}
+.fig.main{background:var(--red);color:#fff;border:0}
+.fig .v{font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.fig .l{font-size:14px;opacity:.85}
+.meter{height:10px;border-radius:99px;background:rgba(255,255,255,.3);margin-top:12px;overflow:hidden}
+.meter i{display:block;height:100%;background:#fff;border-radius:99px}
+.meter.over i{background:#15171c}
+.mgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px}
+@media(max-width:860px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:700;padding:8px 10px;border-bottom:1.5px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:900;border-bottom:0}
+.split td.each{color:var(--red);font-weight:900}.split td:first-child{min-width:160px}
+.owe{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+.owe b{margin-left:auto;font-size:20px;font-variant-numeric:tabular-nums}
+.cat{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:8px;font-size:14px}
+.cat .bar{height:14px;border-radius:4px;background:var(--line)}
+.cat .bar i{display:block;height:100%;border-radius:4px;background:var(--ai)}
+.exp td:last-child{text-align:right}
+.pl{font-size:12px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+#gate{position:fixed;inset:0;z-index:50;background:var(--red);color:#fff;display:grid;place-items:center;padding:24px}
+#gate form{width:min(380px,100%);display:grid;gap:14px}
+#gate h1{font-size:clamp(40px,10vw,56px)}
+#gate p{margin:0;opacity:.92}
+#gate input{min-height:48px;border-radius:12px;border:0;padding:0 14px;color:#15171c;background:#fff}
+#gate button{background:#15171c;color:#fff}
+#gate .err{min-height:1.4em;font-weight:700}
+.foot-tools{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
+.foot-tools button,.foot-tools label{background:none;border:0;padding:0;min-height:0;color:var(--ai);font-weight:700;text-decoration:underline;cursor:pointer;font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>JAPAN 2027 <span class="flag-jp" role="img" aria-label="Japan flag"></span></h1>
+    <div class="sub" id="sub">Tokyo, Kyoto, Osaka. Ivan and Shae from day one, Joeyy from the 19th.</div>
+    <div class="count" id="count"></div>
+    <div class="pick" id="pick" hidden></div>
+   </div>
+   <div class="tickets" id="tickets">
+   </div>
+  </div>
+  <div class="strip">
+   <div class="marks" id="marks"></div>
+   <div class="cells" id="cells"></div>
+   <div class="cities" id="cities"></div>
+   <div class="key" id="key"></div>
+   <div class="route" id="route"></div>
+  </div>
+ </div>
+</header>
+
+<div class="bar">
+ <div class="wrap">
+  <nav><a href="#days">Days</a><a href="#bookings">Bookings</a><a href="#money">Money</a><a href="#ideas">Inspiration</a><a href="#checklist">Checklist</a></nav>
+  <div class="me" id="me" role="group" aria-label="Whose trip to show"></div>
+  <button class="ghost small" id="undo" hidden>Undo</button>
+  <span class="status" id="status">Loading your plans…</span>
+  <button type="button" class="mode" id="mode"></button>
+ </div>
+</div>
+
+<section class="view band" id="days">
+ <div class="wrap">
+  <div class="head">
+   <h2>Day by day</h2>
+   <div class="row">
+    <label for="filter" class="muted" style="font-size:14px">Show days for</label>
+    <select id="filter" style="width:auto"></select>
+   </div>
+  </div>
+  <div class="days" id="dayGrid"></div>
+ </div>
+</section>
+
+<section class="view band alt" id="bookings">
+ <div class="wrap">
+  <div class="head">
+   <h2>Bookings</h2>
+   <div class="row"><button class="ghost small" id="reveal">Show refs</button><button class="small" id="addBk">Add booking</button></div>
+  </div>
+  <div class="fornote muted" id="bkNote"></div>
+  <div class="bk" id="bkList"></div>
+ </div>
+</section>
+
+<section class="view band" id="money">
+ <div class="wrap">
+  <div class="head">
+   <div><h2>Money</h2><div class="muted" id="rateNote" style="margin-top:8px"></div></div>
+   <div class="row"><label for="budFor" class="muted" style="font-size:14px">Budget for</label><select id="budFor" style="width:auto"></select><button class="ghost small" id="editBud">Budget and rate</button><button class="small" id="addExp">Add spend</button></div>
+  </div>
+  <div class="figs" id="figs"></div>
+  <div class="mgrid">
+   <div>
+    <h3>Accommodation split</h3>
+    <p class="muted" style="margin:6px 0 12px">Stays are shared evenly between whoever is staying. New stays start split between Ivan, Shae and Joeyy, and you can change that under Edit.</p>
+    <div class="scroll"><table class="split" id="splitTbl"></table></div>
+   </div>
+   <div>
+    <h3>Settle up</h3>
+    <div id="settle" style="margin:10px 0 28px"></div>
+    <h3 id="catHead">Where the money goes</h3>
+    <div id="cats" style="margin-top:12px"></div>
+   </div>
+  </div>
+  <h3 style="margin-top:36px">All spending</h3>
+  <div class="scroll" style="margin-top:12px"><table class="stack exp" id="expTbl"></table></div>
+ </div>
+</section>
+
+<section class="view band alt" id="ideas">
+ <div class="wrap">
+  <div class="head">
+   <div><h2>Inspiration</h2><div class="muted" style="margin-top:8px">Things worth a look in January. Tap a name to say you're keen, or drop it into a day.</div></div>
+   <button class="small" id="addIdea">Add idea</button>
+  </div>
+  <div class="ideas" id="ideaList"></div>
+ </div>
+</section>
+
+<section class="view band" id="checklist">
+ <div class="wrap">
+  <div class="head"><h2>Before we go</h2></div>
+  <ul class="todo" id="todo"></ul>
+  <form class="add" id="todoForm"><input id="todoIn" placeholder="Add something to do" aria-label="New checklist item"><button>Add</button></form>
+ </div>
+</section>
+
+<footer class="band muted">
+ <div class="wrap">Map links open Google Maps. Directions use public transport. Booking refs stay hidden until you tap Show refs.
+  <div class="foot-tools"><button type="button" id="signOut">Sign out on this device</button><label>Restore from backup file<input type="file" id="restore" accept="application/json" hidden></label></div></div>
+</footer>
+
+<div id="gate" hidden>
+ <form id="gateForm">
+  <h1>JAPAN 2027 <span class="flag-jp" role="img" aria-label="Japan flag"></span></h1>
+  <p>Enter the trip password to open the planner.</p>
+  <input id="gatePw" type="password" autocomplete="current-password" aria-label="Trip password" placeholder="Trip password" required>
+  <button>Open planner</button>
+  <div class="err" id="gateErr" role="alert"></div>
+ </form>
+</div>
+
+<dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
+
+<script>window.tripDB=new Promise(r=>window.__tripReady=r);</script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {initializeFirestore,collection,onSnapshot,doc,setDoc,deleteDoc,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {firebaseConfig,TRIP_EMAIL} from './firebase-config.js';
+const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=initializeFirestore(app,{ignoreUndefinedProperties:true});
+const api={
+ collection:c=>({onSnapshot:(cb,err)=>onSnapshot(collection(fs,c),s=>cb({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))}),err)}),
+ doc:p=>{const[c,id]=p.split('/');const r=doc(fs,c,id);return{set:d=>setDoc(r,d),delete:()=>deleteDoc(r)}}
+};
+const gate=document.getElementById('gate'),err=document.getElementById('gateErr');
+let ready=false;
+onAuthStateChanged(auth,u=>{gate.hidden=!!u;if(u&&!ready){ready=true;window.__tripReady(api)}});
+document.getElementById('gateForm').onsubmit=async e=>{e.preventDefault();err.textContent='';
+ try{await signInWithEmailAndPassword(auth,TRIP_EMAIL,document.getElementById('gatePw').value)}
+ catch(x){err.textContent=x.code==='auth/too-many-requests'?'Too many tries. Wait a minute and try again.':'That password didn’t work.'}};
+document.getElementById('signOut').onclick=()=>signOut(auth).then(()=>location.reload());
+document.getElementById('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ if(!confirm('Copy everything in '+f.name+' into the planner? Items with the same name get replaced.'))return;
+ const data=JSON.parse(await f.text());let b=writeBatch(fs),n=0;
+ for(const[c,docs]of Object.entries(data))for(const[id,v]of Object.entries(docs)){b.set(doc(fs,c,id),v);if(++n%400===0){await b.commit();b=writeBatch(fs)}}
+ await b.commit();alert('Restored '+n+' items.');e.target.value=''};
+</script>
+<script>
+{
+const CREW=[
+ {n:'Ivan',c:'#d93a2b',core:1},{n:'Shae',c:'#2f4b7c',core:1},{n:'Joeyy',c:'#0e7490',core:1},
+ {n:'Sammie',c:'#1d8a52'},{n:'Isaac',c:'#b26a00'},{n:'Alex',c:'#7a3fa0'}];
+const MODES={together:'Together',own:'Own day',group:'Whole group',travel:'Travel'};
+const KINDS=['Flight','Stay','Train','Activity','Insurance','Other'];
+const START=new Date(2027,0,13),N=15;
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const DATES=Array.from({length:N},(_,i)=>new Date(2027,0,13+i));
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https:\/\//i.test(u||'')?u:'';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const $=id=>document.getElementById(id);
+const maps=(place,city)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([place,city,'Japan'].filter(Boolean).join(', '));
+const dir=(a,b,city)=>'https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent(a+', '+(city||'Japan'))+'&destination='+encodeURIComponent(b+', '+(city||'Japan'));
+
+let db=null,showRefs=false,filter='all',undoOp=null,allBk=false;
+let me=null;try{me=localStorage.getItem('jp27-me')}catch(e){}
+if(!CREW.some(p=>p.core&&p.n===me))me=null;
+if(me)filter=me;
+const S={days:{},bookings:{},ideas:{},todo:{},expenses:{},meta:{}};
+const loaded={};
+
+/* countdown */
+{const t=new Date();t.setHours(0,0,0,0);const d=Math.round((START-t)/864e5);
+ $('count').textContent=d>1?d+' days to go':d===1?'Tomorrow!':d>-N?'Day '+(1-d)+' of '+N:'Okaeri — trip done';}
+
+/* crew + filter */
+$('filter').innerHTML='<option value="all">Everyone</option>'+CREW.map(p=>`<option>${p.n}</option>`).join('');
+$('filter').onchange=e=>{filter=e.target.value;render()};
+$('filter').value=filter;
+const col=n=>(CREW.find(p=>p.n===n)||{}).c||'#8a8d96';
+const forMe=b=>!me||!(b.who||[]).length||b.who.includes(me);
+const inStay=(b,k)=>b.kind==='Stay'&&b.from&&b.to&&b.from<=k&&k<b.to;
+function setMe(n){
+ me=n||null;try{me?localStorage.setItem('jp27-me',me):localStorage.removeItem('jp27-me')}catch(e){}
+ filter=me||'all';$('filter').value=filter;
+ if(me){budFor=me;$('budFor').value=me}
+ allBk=false;render();
+}
+function renderMe(){
+ $('me').innerHTML='<span class="lbl">Viewing as</span>'+CREW.filter(p=>p.core).map(p=>`<button type="button" data-me="${p.n}" style="--c:${p.c}" aria-pressed="${me===p.n}"><span class="av" style="--c:${p.c}">${p.n[0]}</span>${p.n}</button>`).join('')+`<button type="button" class="all" data-me="" aria-pressed="${!me}">Everyone</button>`;
+ const pk=$('pick');pk.hidden=!!me;
+ if(!me)pk.innerHTML='<span>Who are you? Pick yourself to see your own flights, stays and days.</span>'+CREW.filter(p=>p.core).map(p=>`<button type="button" class="small" data-me="${p.n}">I’m ${p.n}</button>`).join('');
+ // sub line
+ if(me){const ks=DATES.map(key).filter(k=>(day(k).who||[]).includes(me));
+  const cities=[...new Set(ks.map(k=>day(k).city).filter(Boolean).map(c=>/fuji|kawaguchi/i.test(c)?null:c).filter(Boolean))];
+  $('sub').textContent=ks.length?`${me}’s trip: ${dlabel(ks[0])} → ${dlabel(ks[ks.length-1])} · ${ks.length} days · ${cities.join(', ')}`:`${me}’s trip: add ${me} to the days you’re in.`}
+ else $('sub').textContent='Tokyo, Kyoto, Osaka. Ivan and Shae from day one, Joeyy from the 19th.';
+ // tickets
+ const who=me||'Ivan';
+ const fl=Object.values(S.bookings).filter(b=>b.kind==='Flight'&&(b.who||[]).includes(who)).sort((a,b)=>(a.order??99)-(b.order??99));
+ if(fl.length)$('tickets').innerHTML=fl.map(b=>`<div class="tix"><b>${esc(b.dep||'')}</b><span class="arr">${esc(b.num||'')} ✈</span><b>${esc(b.arr||'')}</b><span class="fl">${esc(b.title.replace(/^\w+:\s*/,''))} · ${esc(b.when||'')}</span></div>`).join('');
+ else if(me)$('tickets').innerHTML=`<div class="tix none"><span>No flights saved for ${esc(me)} yet. Add them under <a href="#bookings">Bookings</a> and tick ${esc(me)}.</span></div>`;
+}
+
+const day=k=>S.days[k]||{plans:[]};
+const modeOf=d=>MODES[d.mode]?d.mode:'together';
+const CITY=[[/tokyo/i,'#1f3a8a','#fff'],[/fuji|kawaguchi|hakone/i,'#a8d8f5','#10223a'],[/kyoto/i,'#7b2d5e','#fff'],[/osaka/i,'#f2b705','#15171c'],[/nara/i,'#2d6a4f','#fff']];
+const SPARE=[['#0f766e','#fff'],['#9a3412','#fff'],['#4c1d95','#fff'],['#be185d','#fff']];
+const cityCol=c=>{if(!c)return['#8a8d96','#fff'];const m=CITY.find(x=>x[0].test(c));if(m)return[m[1],m[2]];let h=0;for(const ch of c)h=(h*31+ch.charCodeAt(0))>>>0;return SPARE[h%SPARE.length]};
+const cv=c=>{const[b,f]=cityCol(c);return`--cc:${b};--cf:${f}`};
+
+function renderStrip(){
+ const tk=key(new Date());
+ $('marks').innerHTML=DATES.map((dt,i)=>{const k=key(dt),m=day(k).mark;return m?`<a class="mark${i>9?' r':''}" style="grid-column:${i>9?'1/'+(i+2):(i+1)+'/-1'}" href="#d-${k}">${esc(m)}</a>`:''}).join('');
+ $('cells').innerHTML=DATES.map(dt=>{const k=key(dt),d=day(k);
+  return `<a class="cell${k===tk?' today':''}${d.mark?' flag':''}" style="${cv(d.city)}" href="#d-${k}" title="${esc(WD[dt.getDay()]+' '+dt.getDate()+' Jan · '+(d.city||'')+' · '+MODES[modeOf(d)])}"><span>${WD[dt.getDay()][0]}</span><b>${dt.getDate()}</b><i class="mk mk-${modeOf(d)}"></i></a>`}).join('');
+ const runs=[];DATES.forEach((dt,i)=>{const c=day(key(dt)).city||'?';const r=runs[runs.length-1];if(r&&r.c===c)r.n++;else runs.push({c,i,n:1})});
+ $('cities').innerHTML=runs.map(r=>`<div class="city" style="grid-column:${r.i+1}/span ${r.n};${cv(r.c==='?'?'':r.c)}" title="${esc(r.c)}">${esc(r.c)}</div>`).join('');
+ const legs=runs.map(r=>r.c).filter(c=>c!=='?');
+ const uniq=[...new Set(legs)];
+ $('key').innerHTML=uniq.map(c=>`<span><i class="sw" style="--c:${cityCol(c)[0]}"></i>${esc(c)}</span>`).join('')+'<span style="opacity:.6">|</span>'+Object.entries(MODES).map(([m,l])=>`<span><i class="mk mk-${m}"></i>${l}</span>`).join('');
+ $('route').innerHTML=legs.length>1?'Route: '+legs.map((c,i)=>i?` <a href="${dir(legs[i-1],c,'Japan')}" target="_blank" rel="noopener" title="Directions ${esc(legs[i-1])} to ${esc(c)}">→</a> ${esc(c)}`:esc(c)).join(''):'';
+}
+
+function renderDays(){
+ $('dayGrid').innerHTML=DATES.map(dt=>{
+  const k=key(dt),d=day(k),m=modeOf(d),who=d.who||[];
+  if(filter!=='all'&&!who.includes(filter))return '';
+  const plans=(d.plans||[]).slice().sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+  let prev='';
+  const pl=plans.map(p=>{
+   const links=[];
+   if(p.place){links.push(`<a href="${maps(p.place,d.city)}" target="_blank" rel="noopener">Map</a>`);
+    if(prev)links.push(`<a href="${dir(prev,p.place,d.city)}" target="_blank" rel="noopener">Directions from ${esc(prev)}</a>`);prev=p.place}
+   if(safe(p.link))links.push(`<a href="${esc(p.link)}" target="_blank" rel="noopener">Link</a>`);
+   return `<li><span class="t">${esc(p.time||'')}</span><div><div>${esc(p.title||p.place||'Plan')}</div>${p.note?`<div class="nt">${esc(p.note)}</div>`:''}${links.length?`<div class="links">${links.join('')}</div>`:''}</div></li>`}).join('');
+  const places=plans.map(p=>p.place).filter(Boolean);
+  const route=places.length>1?`<a class="small" href="https://www.google.com/maps/dir/${places.map(p=>encodeURIComponent(p+', '+(d.city||'Japan'))).join('/')}" target="_blank" rel="noopener" style="align-self:center;font-size:14px;font-weight:700">Day route</a>`:'';
+  return `<article class="day" id="d-${k}" style="${cv(d.city)}">
+   <div class="dh"><div><div class="date">${WD[dt.getDay()]} ${dt.getDate()} Jan · day ${DATES.indexOf(dt)+1}</div><div class="cty">${esc(d.city||'Pick a city')}</div></div><span class="tag m-${m}">${MODES[m]}</span></div>
+   <div class="crew">${CREW.map(p=>`<span class="av${who.includes(p.n)?'':' off'}${p.n===me?' you':''}" style="--c:${p.c}" title="${p.n}${who.includes(p.n)?'':' (not in)'}">${p.n[0]}</span>`).join('')}</div>
+   ${d.draft?'<div class="draft">Draft route, change anything</div>':''}
+   ${pl?`<ul class="plans">${pl}</ul>`:'<div class="empty">Nothing planned yet.</div>'}
+   ${(()=>{const sb=me&&Object.values(S.bookings).find(b=>inStay(b,k)&&(b.who||[]).includes(me));
+    const nm=sb?sb.stayName||sb.title:d.stay,ln=sb?sb.link:d.stayLink,ad=sb?sb.address||nm:d.stay;
+    return nm?`<div class="stay">${sb?esc(me)+' stays':'Staying'}: ${safe(ln)?`<a href="${esc(ln)}" target="_blank" rel="noopener">${esc(nm)}</a>`:esc(nm)} · <a href="${maps(ad,d.city)}" target="_blank" rel="noopener">Map</a></div>`:''})()}
+   <div class="foot"><button class="small" data-edit="${k}">Edit day</button>${route}</div>
+  </article>`}).join('')||'<div class="empty">No days with '+esc(filter)+' yet.</div>';
+}
+
+const mask=r=>showRefs?esc(r):r?'••••'+esc(String(r).slice(-2)):'';
+function renderBookings(){
+ const every=Object.values(S.bookings),mine=every.filter(forMe),list=(allBk?every:mine).sort((a,b)=>(a.order??99)-(b.order??99)||String(a.when).localeCompare(String(b.when)));
+ const hid=every.length-mine.length;
+ $('bkNote').innerHTML=me&&hid?(allBk?`Showing everyone’s bookings. <button type="button" data-allbk="0">Just ${esc(me)}’s</button>`:`Showing ${esc(me)}’s bookings. ${hid} more for others. <button type="button" data-allbk="1">Show everyone’s</button>`):'';
+ $('bkList').innerHTML=list.map(b=>`<div class="b">
+  <div class="k">${esc(b.kind||'Other')}</div>
+  <div><div class="ti">${esc(b.title)}</div><div class="d">${esc(b.when||'')}${b.detail?' · '+esc(b.detail):''}</div>${(b.who||[]).length?`<div class="for">For ${esc(b.who.join(', '))}</div>`:''}</div>
+  <div>${b.ref?`<span class="muted" style="font-size:13px">Ref </span><span class="ref">${mask(b.ref)}</span>`:''}</div>
+  <div class="acts"><span class="st ${b.status==='booked'?'booked':'tobook'}">${b.status==='booked'?'Booked':'To book'}</span>${safe(b.link)?`<a href="${esc(b.link)}" target="_blank" rel="noopener" style="font-size:14px;font-weight:700;align-self:center">Manage</a>`:''}<button class="ghost small" data-bk="${esc(b.id)}">Edit</button></div>
+ </div>`).join('')||'<div class="empty">No bookings yet.</div>';
+}
+
+function renderIdeas(){
+ const opts=DATES.map(dt=>`<option value="${key(dt)}">${WD[dt.getDay()]} ${dt.getDate()} · ${esc(day(key(dt)).city||'')}</option>`).join('');
+ const list=Object.values(S.ideas).sort((a,b)=>String(a.city).localeCompare(String(b.city)));
+ $('ideaList').innerHTML=list.map(i=>`<div class="idea">
+  <div class="c">${esc(i.city||'')}${i.tag?' · '+esc(i.tag):''}</div>
+  <h3>${esc(i.title)}</h3>${i.note?`<p>${esc(i.note)}</p>`:''}
+  <div class="row"><a href="${maps(i.place||i.title,i.city)}" target="_blank" rel="noopener">Map</a>${safe(i.link)?`<a href="${esc(i.link)}" target="_blank" rel="noopener">More</a>`:''}</div>
+  <div class="crew">${CREW.map(p=>`<button class="av${(i.keen||[]).includes(p.n)?'':' off'}" style="--c:${p.c};min-height:0;padding:0;border:2px solid rgba(255,255,255,.5)" data-keen="${esc(i.id)}" data-p="${p.n}" title="${p.n} keen?" aria-pressed="${(i.keen||[]).includes(p.n)}">${p.n[0]}</button>`).join('')}</div>
+  <div class="row" style="margin-top:auto"><select aria-label="Day to add ${esc(i.title)} to" id="sel-${esc(i.id)}">${opts}</select><button class="small" data-to="${esc(i.id)}">Add to day</button><button class="small ghost" style="background:transparent;color:#fff" data-idea="${esc(i.id)}">Edit</button></div>
+ </div>`).join('')||'<div class="empty">No ideas yet.</div>';
+}
+
+function renderTodo(){
+ const list=Object.values(S.todo).sort((a,b)=>(a.order??0)-(b.order??0));
+ $('todo').innerHTML=list.map(t=>`<li><input type="checkbox" id="t-${esc(t.id)}" data-tick="${esc(t.id)}"${t.done?' checked':''}><label for="t-${esc(t.id)}" class="tx${t.done?' done':''}">${esc(t.text)}${safe(t.link)?` · <a href="${esc(t.link)}" target="_blank" rel="noopener">link</a>`:''}</label><button data-rm="${esc(t.id)}" aria-label="Remove">✕</button></li>`).join('')||'<li class="empty">All clear.</li>';
+}
+
+/* money */
+const CORE=CREW.filter(p=>p.core).map(p=>p.n);
+const CATS=['Stay','Flights','Transport','Food','Activities','Shopping','Other'];
+const set=()=>S.meta.settings||{};
+const rate=()=>+set().rate>0?+set().rate:100;
+const aud=e=>e.cur==='JPY'?(+e.amount||0)/rate():(+e.amount||0);
+const fmt=n=>(n<0?'-':'')+'A$'+Math.abs(n).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const yen=n=>'¥'+Math.round(n).toLocaleString('en-AU');
+const share=(e,p)=>(e.split||[]).includes(p)?aud(e)/(e.split.length||1):0;
+let budFor=me||'Ivan';
+$('budFor').innerHTML=CORE.map(n=>`<option>${n}</option>`).join('');$('budFor').value=budFor;
+$('budFor').onchange=e=>{budFor=e.target.value;renderMoney()};
+const dlabel=k=>{if(!k)return'';const[y,m,d]=k.split('-').map(Number);const dt=new Date(y,m-1,d);return WD[dt.getDay()]+' '+d+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]};
+function renderMoney(){
+ const ex=Object.values(S.expenses).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ const paid=ex.filter(e=>!e.planned),plan=ex.filter(e=>e.planned);
+ const P=budFor,bud=+(set().budgets||{})[P]||0;
+ const mine=paid.reduce((t,e)=>t+share(e,P),0),coming=plan.reduce((t,e)=>t+share(e,P),0);
+ const total=paid.reduce((t,e)=>t+aud(e),0);
+ const pct=bud?Math.min(100,mine/bud*100):0;
+ $('rateNote').textContent=`Amounts in Australian dollars. Yen converted at ¥${rate()} = A$1 (change it under Budget and rate).`;
+ $('figs').innerHTML=`<div class="fig main"><div class="l">${esc(P)}'s spend so far</div><div class="v">${fmt(mine)}</div>
+   ${bud?`<div class="meter${mine>bud?' over':''}"><i style="width:${pct}%"></i></div><div class="l" style="margin-top:6px">${mine>bud?fmt(mine-bud)+' over':fmt(bud-mine)+' left'} of ${fmt(bud)} budget</div>`:'<div class="l" style="margin-top:8px">No budget set yet</div>'}</div>
+  <div class="fig"><div class="l">${esc(P)}'s upcoming costs</div><div class="v">${fmt(coming)}</div><div class="l">Estimates not paid yet</div></div>
+  <div class="fig"><div class="l">Whole trip, all of you</div><div class="v">${fmt(total)}</div><div class="l">${paid.length} payments logged</div></div>`;
+ /* accommodation split */
+ const stays=ex.filter(e=>e.cat==='Stay');
+ const linked=new Set(stays.map(e=>e.bk).filter(Boolean));
+ const open=Object.values(S.bookings).filter(b=>b.kind==='Stay'&&!linked.has(b.id)).sort((a,b)=>(a.order??99)-(b.order??99));
+ const sTot=stays.reduce((t,e)=>t+aud(e),0);
+ const per=CORE.map(n=>stays.reduce((t,e)=>t+share(e,n),0));
+ $('splitTbl').innerHTML=`<thead><tr><th>Stay</th><th class="n">Total</th><th class="n">Each</th><th>Paid by</th></tr></thead><tbody>`+
+  stays.map(e=>{const odd=(e.split||[]).length!==3||CORE.some(n=>!(e.split||[]).includes(n));
+   return `<tr><td>${esc(e.title)}${e.planned?'<span class="pl">estimate</span>':''}<div class="muted" style="font-size:13px">${esc(e.note||dlabel(e.date))}${odd?' · split: '+esc((e.split||[]).join(', ')):''}</div></td><td class="n">${fmt(aud(e))}${e.cur==='JPY'?`<div class="muted" style="font-size:13px">${yen(e.amount)}</div>`:''}</td><td class="n each">${fmt(aud(e)/((e.split||[]).length||1))}</td><td>${esc(e.paidBy||'')}</td></tr>`}).join('')+
+  open.map(b=>`<tr><td>${esc(b.title)}<div class="muted" style="font-size:13px">${esc(b.when||'')}</div></td><td class="n muted">Not booked</td><td class="n muted">–</td><td><button class="ghost small" data-addstay="${esc(b.id)}">Add cost</button></td></tr>`).join('')+
+  `</tbody><tfoot><tr><td>Total so far</td><td class="n">${fmt(sTot)}</td><td class="n" colspan="2" style="text-align:left">${CORE.map((n,i)=>`${n} ${fmt(per[i])}`).join(' · ')}</td></tr></tfoot>`;
+ /* settle up */
+ const net={};CREW.forEach(p=>net[p.n]=0);
+ paid.forEach(e=>{if(net[e.paidBy]!==undefined)net[e.paidBy]+=aud(e);(e.split||[]).forEach(n=>{if(net[n]!==undefined)net[n]-=share(e,n)})});
+ const cr=Object.entries(net).filter(x=>x[1]>0.005).map(x=>[...x]),db_=Object.entries(net).filter(x=>x[1]<-0.005).map(x=>[x[0],-x[1]]);
+ const tx=[];for(const d of db_){for(const c of cr){if(d[1]<0.005)break;const m=Math.min(d[1],c[1]);if(m<0.005)continue;tx.push([d[0],c[0],m]);d[1]-=m;c[1]-=m}}
+ $('settle').innerHTML=tx.length?tx.map(([a,b,m])=>`<div class="owe"><span class="av" style="--c:${CREW.find(p=>p.n===a).c}">${a[0]}</span>${esc(a)} owes ${esc(b)}<b>${fmt(m)}</b></div>`).join(''):'<div class="muted">All square.</div>';
+ /* categories */
+ $('catHead').textContent=`Where ${P}'s money goes`;
+ const byCat=CATS.map(c=>[c,paid.filter(e=>(e.cat||'Other')===c).reduce((t,e)=>t+share(e,P),0)]).filter(x=>x[1]>0);
+ const mx=Math.max(1,...byCat.map(x=>x[1]));
+ $('cats').innerHTML=byCat.map(([c,v])=>`<div class="cat"><span>${c}</span><span class="bar"><i style="width:${v/mx*100}%"></i></span><span class="n">${fmt(v)}</span></div>`).join('')||'<div class="muted">Nothing logged yet.</div>';
+ /* table */
+ $('expTbl').innerHTML=`<thead><tr><th>Date</th><th>What</th><th>Type</th><th class="n">Amount</th><th>Paid by</th><th>Split with</th><th></th></tr></thead><tbody>`+
+  ex.map(e=>`<tr><td>${esc(dlabel(e.date))}</td><td>${esc(e.title)}${e.planned?'<span class="pl">estimate</span>':''}</td><td>${esc(e.cat||'Other')}</td><td class="n">${e.cur==='JPY'?yen(e.amount)+' · ':''}${fmt(aud(e))}</td><td>${esc(e.paidBy||'')}</td><td>${esc((e.split||[]).join(', '))}</td><td><button class="ghost small" data-exp="${esc(e.id)}">Edit</button></td></tr>`).join('')+
+  (ex.length?'':'<tr><td colspan="7" class="muted">Nothing logged yet. Tap Add spend.</td></tr>')+'</tbody>';
+}
+function editExp(id,pre={}){
+ const x=S.expenses[id]||{id:uid(),cur:'AUD',paidBy:'Ivan',cat:'Food',split:['Ivan'],date:key(new Date()),...pre};
+ const stayBk=Object.values(S.bookings).filter(b=>b.kind==='Stay');
+ F.innerHTML=`<h3>${S.expenses[id]?'Edit spend':'Add spend'}</h3>
+  ${field('f-title','What',x.title,'text','required')}
+  <div class="g2"><label>Type<select id="f-cat">${CATS.map(c=>`<option${x.cat===c?' selected':''}>${c}</option>`).join('')}</select></label>${field('f-date','Date',x.date,'date')}</div>
+  <div class="g2"><label>Amount<input id="f-amt" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(x.amount??'')}" required></label>
+  <label>Currency<select id="f-cur"><option value="AUD">A$ Australian dollars</option><option value="JPY"${x.cur==='JPY'?' selected':''}>¥ Japanese yen</option></select></label></div>
+  <label>Paid by<select id="f-paid">${CREW.map(p=>`<option${x.paidBy===p.n?' selected':''}>${p.n}</option>`).join('')}</select></label>
+  <label>Split evenly between</label>${whoBoxes(x.split||[],'split')}
+  <label id="bkWrap"${x.cat==='Stay'?'':' hidden'}>Which stay<select id="f-bk"><option value="">None</option>${stayBk.map(b=>`<option value="${esc(b.id)}"${x.bk===b.id?' selected':''}>${esc(b.title)}</option>`).join('')}</select></label>
+  ${field('f-note','Note',x.note)}
+  <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="f-plan" style="width:20px;height:20px;min-height:0"${x.planned?' checked':''}>Not paid yet (estimate)</label>
+  <div class="dfoot">${S.expenses[id]?'<button type="button" class="del" id="del">Delete</button>':'<span></span>'}<div class="row"><button type="button" class="ghost" id="cancel">Cancel</button><button>Save</button></div></div>`;
+ $('f-cat').onchange=e=>{const st=e.target.value==='Stay';$('bkWrap').hidden=!st;if(st)F.querySelectorAll('input[name=split]').forEach(i=>i.checked=CORE.includes(i.value))};
+ F.onsubmit=e=>{e.preventDefault();const sp=checked('split');
+  put('expenses',x.id,{...x,title:$('f-title').value.trim(),cat:$('f-cat').value,date:$('f-date').value,amount:Math.round((+$('f-amt').value||0)*100)/100,cur:$('f-cur').value,paidBy:$('f-paid').value,split:sp.length?sp:[$('f-paid').value],bk:$('f-cat').value==='Stay'?$('f-bk').value:'',note:$('f-note').value.trim(),planned:$('f-plan').checked});dlg.close()};
+ if($('del'))$('del').onclick=()=>{put('expenses',x.id,null);dlg.close()};
+ open();
+}
+function editBud(){
+ const st=set(),b=st.budgets||{};
+ F.innerHTML=`<h3>Budget and exchange rate</h3>
+  <label>Yen per A$1<input id="f-rate" type="number" step="0.01" min="1" inputmode="decimal" value="${esc(rate())}"></label>
+  <div class="muted" style="font-size:14px">Check today's rate before you go and update it here.</div>
+  ${CORE.map(n=>`<label>${n}'s trip budget (A$, flights and everything)<input id="b-${n}" type="number" step="1" min="0" inputmode="decimal" value="${esc(b[n]??'')}"></label>`).join('')}
+  <div class="dfoot"><span></span><div class="row"><button type="button" class="ghost" id="cancel">Cancel</button><button>Save</button></div></div>`;
+ F.onsubmit=e=>{e.preventDefault();const nb={...b};CORE.forEach(n=>{const v=$('b-'+n).value;if(v==='')delete nb[n];else nb[n]=+v});
+  put('meta','settings',{...st,id:'settings',rate:+$('f-rate').value||100,budgets:nb});dlg.close()};
+ open();
+}
+$('addExp').onclick=()=>editExp('');
+$('editBud').onclick=editBud;
+
+function render(){renderMe();renderStrip();renderDays();renderBookings();renderMoney();renderIdeas();renderTodo()}
+/* light / dark */
+{const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+ const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+ const root=document.documentElement,btn=$('mode');
+ const isDark=()=>{const c=getComputedStyle(root).colorScheme.trim();return c==='dark'?true:c==='light'?false:matchMedia('(prefers-color-scheme: dark)').matches};
+ const paint=()=>{const d=root.dataset.mode?root.dataset.mode==='dark':isDark();btn.innerHTML=d?SUN+'Light mode':MOON+'Dark mode';btn.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')};
+ let saved=null;try{saved=localStorage.getItem('jp27-mode')}catch(e){}
+ if(saved==='light'||saved==='dark')root.dataset.mode=saved;
+ btn.onclick=()=>{const d=root.dataset.mode?root.dataset.mode==='dark':isDark();root.dataset.mode=d?'light':'dark';try{localStorage.setItem('jp27-mode',root.dataset.mode)}catch(e){}paint()};
+ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);
+ new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['data-theme']});
+ paint();}
+
+/* pages */
+const VIEWS=['days','bookings','money','ideas','checklist'];
+function route(){
+ const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'days';
+ document.body.dataset.view=v;
+ VIEWS.forEach(x=>$(x).hidden=x!==v);
+ document.querySelectorAll('.bar nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ const el=h.startsWith('d-')&&$(h);
+ if(el)el.scrollIntoView();else scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+setTimeout(route);
+render();
+
+/* saving */
+const status=t=>$('status').textContent=t;
+async function put(col,id,data){
+ if(!db){status('Can’t save yet — still connecting');return}
+ const prev=S[col][id]?JSON.parse(JSON.stringify(S[col][id])):null;
+ undoOp={col,id,prev};$('undo').hidden=false;
+ if(data)S[col][id]=data;else delete S[col][id];render();
+ status('Saving…');
+ try{data?await db.doc(col+'/'+id).set(data):await db.doc(col+'/'+id).delete();status('Saved')}
+ catch(e){status('Couldn’t save — check you can edit this page')}
+}
+$('undo').onclick=()=>{if(!undoOp)return;const {col,id,prev}=undoOp;put(col,id,prev).then(()=>{undoOp=null;$('undo').hidden=true})};
+
+/* dialog */
+const dlg=$('dlg'),F=$('dform');
+const field=(id,label,val,type='text',extra='')=>`<label>${label}<input id="${id}" type="${type}" value="${esc(val)}" ${extra}></label>`;
+const whoBoxes=(sel,name)=>`<div class="who">${CREW.map(p=>`<label><input type="checkbox" name="${name}" value="${p.n}"${sel.includes(p.n)?' checked':''}>${p.n}</label>`).join('')}</div>`;
+const checked=name=>[...F.querySelectorAll(`input[name=${name}]:checked`)].map(i=>i.value);
+const cityList=()=>`<datalist id="cityList">${[...new Set(['Tokyo','Fujikawaguchiko','Kyoto','Osaka','Nara','Nagano','Kanazawa','Nikko',...Object.values(S.days).map(d=>d.city).filter(Boolean)])].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+const planRow=(p={})=>`<div class="prow"><input class="p-time" type="time" value="${esc(p.time||'')}" aria-label="Time"><input class="p-title" value="${esc(p.title||'')}" placeholder="What" aria-label="What"><input class="p-place full" value="${esc(p.place||'')}" placeholder="Place (for map + directions)" aria-label="Place"><input class="p-link full" value="${esc(p.link||'')}" placeholder="Link (booking, tickets, inspo)" aria-label="Link"><input class="p-note full" value="${esc(p.note||'')}" placeholder="Note" aria-label="Note"><button type="button" class="x">Remove</button></div>`;
+
+function editDay(k){
+ const d=day(k),dt=DATES.find(x=>key(x)===k);
+ F.innerHTML=`<h3>${WD[dt.getDay()]} ${dt.getDate()} January</h3>
+  <div class="g2"><label>City<input id="f-city" list="cityList" value="${esc(d.city||'')}"></label>
+  <label>Type of day<select id="f-mode">${Object.entries(MODES).map(([v,l])=>`<option value="${v}"${modeOf(d)===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
+  ${cityList()}
+  <label>Who's in</label>${whoBoxes(d.who||[],'who')}
+  ${field('f-mark','Highlight on the timeline (optional)',d.mark,'text','placeholder="e.g. Joeyy lands" maxlength="40"')}
+  <div class="g2">${field('f-stay','Staying at',d.stay)}${field('f-stayLink','Stay link',d.stayLink,'url','placeholder="https://"')}</div>
+  <label>Plans</label><div id="plist" style="display:grid;gap:8px">${(d.plans||[]).map(planRow).join('')}</div>
+  <button type="button" class="ghost small" id="addPlan" style="justify-self:start">Add plan</button>
+  <div class="dfoot"><button type="button" class="ghost" id="cancel">Cancel</button><button id="save" value="ok">Save day</button></div>`;
+ $('addPlan').onclick=()=>$('plist').insertAdjacentHTML('beforeend',planRow());
+ F.onsubmit=e=>{e.preventDefault();
+  const plans=[...F.querySelectorAll('.prow')].map(r=>({time:r.querySelector('.p-time').value,title:r.querySelector('.p-title').value.trim(),place:r.querySelector('.p-place').value.trim(),link:r.querySelector('.p-link').value.trim(),note:r.querySelector('.p-note').value.trim()})).filter(p=>p.title||p.place);
+  put('days',k,{date:k,city:$('f-city').value.trim(),mode:$('f-mode').value,who:checked('who'),stay:$('f-stay').value.trim(),stayLink:$('f-stayLink').value.trim(),mark:$('f-mark').value.trim(),plans});
+  dlg.close()};
+ open();
+}
+function editBooking(id){
+ const b=S.bookings[id]||{id:uid(),status:'tobook',kind:'Stay'};
+ F.innerHTML=`<h3>${S.bookings[id]?'Edit booking':'New booking'}</h3>
+  <div class="g2"><label>Type<select id="f-kind">${KINDS.map(k=>`<option${b.kind===k?' selected':''}>${k}</option>`).join('')}</select></label>
+  <label>Status<select id="f-st"><option value="tobook">To book</option><option value="booked"${b.status==='booked'?' selected':''}>Booked</option></select></label></div>
+  ${field('f-title','What',b.title,'text','required')}
+  <div class="g2">${field('f-when','When',b.when,'text','placeholder="e.g. 13–19 Jan"')}${field('f-ref','Booking ref',b.ref)}</div>
+  ${field('f-detail','Details',b.detail)}${field('f-link','Link',b.link,'url','placeholder="https://"')}
+  <label>Who it’s for</label>${whoBoxes(b.who||[],'bwho')}
+  <div class="g2" id="stayDates">${field('f-from','Check-in date',b.from,'date','min="2027-01-01" max="2027-02-28"')}${field('f-to','Check-out date',b.to,'date','min="2027-01-01" max="2027-02-28"')}</div>
+  <div class="g2" id="flyCodes">${field('f-num','Flight number',b.num,'text','placeholder="JL52"')}<div class="g2">${field('f-dep','From',b.dep,'text','placeholder="SYD" maxlength="4"')}${field('f-arr','To',b.arr,'text','placeholder="HND" maxlength="4"')}</div></div>
+  <div class="dfoot">${S.bookings[id]?'<button type="button" class="del" id="del">Delete</button>':'<span></span>'}<div class="row"><button type="button" class="ghost" id="cancel">Cancel</button><button>Save</button></div></div>`;
+ F.onsubmit=e=>{e.preventDefault();put('bookings',b.id,{...b,kind:$('f-kind').value,status:$('f-st').value,title:$('f-title').value.trim(),when:$('f-when').value.trim(),ref:$('f-ref').value.trim(),detail:$('f-detail').value.trim(),link:$('f-link').value.trim(),who:checked('bwho'),from:$('f-from').value,to:$('f-to').value,num:$('f-num').value.trim(),dep:$('f-dep').value.trim().toUpperCase(),arr:$('f-arr').value.trim().toUpperCase()});dlg.close()};
+ const kindUI=()=>{const k=$('f-kind').value;$('stayDates').hidden=k!=='Stay';$('flyCodes').hidden=k!=='Flight'};$('f-kind').onchange=kindUI;kindUI();
+ if($('del'))$('del').onclick=()=>{put('bookings',b.id,null);dlg.close()};
+ open();
+}
+function editIdea(id){
+ const i=S.ideas[id]||{id:uid(),keen:[]};
+ F.innerHTML=`<h3>${S.ideas[id]?'Edit idea':'New idea'}</h3>
+  ${field('f-title','Name',i.title,'text','required')}
+  <div class="g2"><label>City<input id="f-city" list="cityList" value="${esc(i.city||'')}"></label>${field('f-tag','Tag',i.tag,'text','placeholder="Food, onsen, shopping…"')}</div>${cityList()}
+  ${field('f-place','Place for the map (if different)',i.place)}${field('f-link','Inspo link (TikTok, IG, site)',i.link,'url','placeholder="https://"')}
+  <label>Note<textarea id="f-note">${esc(i.note||'')}</textarea></label>
+  <label>Who's keen</label>${whoBoxes(i.keen||[],'keen')}
+  <div class="dfoot">${S.ideas[id]?'<button type="button" class="del" id="del">Delete</button>':'<span></span>'}<div class="row"><button type="button" class="ghost" id="cancel">Cancel</button><button>Save</button></div></div>`;
+ F.onsubmit=e=>{e.preventDefault();put('ideas',i.id,{...i,title:$('f-title').value.trim(),city:$('f-city').value.trim(),tag:$('f-tag').value.trim(),place:$('f-place').value.trim(),link:$('f-link').value.trim(),note:$('f-note').value.trim(),keen:checked('keen')});dlg.close()};
+ if($('del'))$('del').onclick=()=>{put('ideas',i.id,null);dlg.close()};
+ open();
+}
+function open(){$('cancel').onclick=()=>dlg.close();
+ F.addEventListener('click',e=>{if(e.target.classList.contains('x'))e.target.closest('.prow').remove()});
+ dlg.showModal()}
+
+/* events */
+document.addEventListener('click',e=>{
+ const mb=e.target.closest('[data-me]');if(mb){setMe(mb.dataset.me);return}
+ const ab=e.target.closest('[data-allbk]');if(ab){allBk=ab.dataset.allbk==='1';renderBookings();return}
+ const t=e.target.closest('[data-edit],[data-bk],[data-idea],[data-keen],[data-to],[data-rm],[data-exp],[data-addstay]');if(!t)return;
+ const ds=t.dataset;
+ if(ds.edit)editDay(ds.edit);
+ else if(ds.bk)editBooking(ds.bk);
+ else if(ds.idea)editIdea(ds.idea);
+ else if(ds.keen){const i=S.ideas[ds.keen],k=new Set(i.keen||[]);k.has(ds.p)?k.delete(ds.p):k.add(ds.p);put('ideas',i.id,{...i,keen:[...k]})}
+ else if(ds.to){const i=S.ideas[ds.to],k=$('sel-'+ds.to).value,d=day(k);
+  put('days',k,{...d,date:k,plans:[...(d.plans||[]),{time:'',title:i.title,place:i.place||i.title,link:i.link||'',note:i.note||''}]});
+  location.hash='d-'+k}
+ else if(ds.rm)put('todo',ds.rm,null);
+ else if(ds.exp)editExp(ds.exp);
+ else if(ds.addstay){const b=S.bookings[ds.addstay];editExp('',{title:b.title,cat:'Stay',bk:b.id,split:[...CORE],note:b.when||''})}
+});
+document.addEventListener('change',e=>{const id=e.target.dataset.tick;if(id){const t=S.todo[id];put('todo',id,{...t,done:e.target.checked})}});
+$('todoForm').onsubmit=e=>{e.preventDefault();const v=$('todoIn').value.trim();if(!v)return;const id=uid();
+ put('todo',id,{id,text:v,done:false,order:Date.now()});$('todoIn').value=''};
+$('addBk').onclick=()=>editBooking('');
+$('addIdea').onclick=()=>editIdea('');
+$('reveal').onclick=e=>{showRefs=!showRefs;e.target.textContent=showRefs?'Hide refs':'Show refs';renderBookings()};
+
+addEventListener('claude:export',e=>e.detail.setRows('#dayGrid',DATES.map(dt=>{const d=day(key(dt));return{Date:key(dt),City:d.city||'',Type:MODES[modeOf(d)],Who:(d.who||[]).join(', '),Plans:(d.plans||[]).map(p=>[p.time,p.title,p.place].filter(Boolean).join(' ')).join('; '),Stay:d.stay||''}})));
+
+/* load */
+(async()=>{
+ const timer=setTimeout(()=>status('Still loading… check your connection'),10000);
+ try{db=await window.tripDB}catch(e){db=null}
+ if(!db){clearTimeout(timer);status('Couldn’t connect to the planner');return}
+ for(const col of Object.keys(S)){
+  db.collection(col).onSnapshot(snap=>{
+   clearTimeout(timer);const o={};
+   snap.docs.forEach(d=>{const v={...d.data()};const id=v.id||d.id||v.date;v.id=id;o[id]=v});
+   S[col]=o;loaded[col]=1;render();
+   if(Object.keys(loaded).length===Object.keys(S).length)status(undoOp?$('status').textContent:'Up to date');
+  },()=>{clearTimeout(timer);status('Couldn’t load saved plans')});
+ }
+})();
+}
+</script>
+</body>
+</html>

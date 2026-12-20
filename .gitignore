@@ -1,0 +1,4 @@
+backup/
+.firebase/
+firebase-debug.log
+.DS_Store
