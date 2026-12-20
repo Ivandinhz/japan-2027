@@ -214,7 +214,11 @@ tfoot td{font-weight:900;border-bottom:0}
 .mv .av{width:24px;height:24px;font-size:11px;flex:none}
 .mv.in{box-shadow:inset 3px 0 0 #34c759}.mv.out{box-shadow:inset 3px 0 0 var(--grey)}
 .cmv{display:flex;justify-content:center;gap:1px;flex-wrap:wrap}
-.cmv i{font-style:normal;font-size:10px;font-weight:800;line-height:14px;width:14px;height:14px;border-radius:50%;background:var(--c);color:#fff;border:1px solid rgba(255,255,255,.8)}
+.cmv i{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--c);color:#fff;border:1px solid rgba(255,255,255,.8)}
+.cmv .pl-ic{width:11px;height:11px}
+.pl-ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+.mv .pl-ic{width:18px;height:18px}.mv.in .pl-ic{color:#34c759}.mv.out .pl-ic{color:var(--grey)}
+.arr-r .leg .pl-ic{color:var(--mute)}
 /* days someone isn't in: still visible, faded */
 .day.out{opacity:.5;filter:grayscale(.9);transition:opacity .25s,filter .25s}
 @media(hover:hover){.day.out:hover{opacity:.85;filter:grayscale(.4)}}
@@ -643,6 +647,9 @@ function syncTravel(){
  (t?db.doc('travel/'+me).set(t):db.doc('travel/'+me).delete()).catch(()=>{travelSent=''});
 }
 const tAir=a=>AIR[a]||a||'';
+const PLANE={
+ in:'<svg class="pl-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 19h19v2h-19v-2zm7.18-5.73 4.35 1.16 5.31 1.42c.8.21 1.62-.26 1.84-1.06.21-.8-.26-1.62-1.06-1.84l-5.31-1.42-2.76-9.02L10.12 2v8.28L5.15 8.95l-.93-2.32-1.45-.39v5.17l1.6.43 5.31 1.43z"/></svg>',
+ out:'<svg class="pl-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 1.82 3.16.77 1.33 1.6-.43 5.31-1.42 4.35-1.16L21 11.49c.81-.23 1.28-1.05 1.07-1.85z"/></svg>'};
 function moves(k){
  const out=[];
  for(const p of CREW){const t=p.n===me?myTravel():S.travel[p.n];if(!t)continue;
@@ -650,12 +657,12 @@ function moves(k){
   if(t.out&&t.out.date===k)out.push({n:p.n,c:p.c,dir:'out',...t.out})}
  return out.sort((a,b)=>(a.dir==='in'?0:1)-(b.dir==='in'?0:1));
 }
-const moveLine=x=>`<span class="mv ${x.dir}" style="--c:${x.c}"><span class="av" style="--c:${x.c}">${x.n[0]}</span><span><b>${esc(x.n)}</b> ${x.dir==='in'?'lands':'flies out'}${x.time?' '+esc(x.time):''}${x.air?` <span class="muted">· ${esc(tAir(x.air))}</span>`:''}</span></span>`;
+const moveLine=x=>`<span class="mv ${x.dir}" style="--c:${x.c}"><span class="av" style="--c:${x.c}">${x.n[0]}</span>${PLANE[x.dir]}<span><b>${esc(x.n)}</b> ${x.dir==='in'?'lands':'flies out'}${x.time?' '+esc(x.time):''}${x.air?` <span class="muted">· ${esc(tAir(x.air))}</span>`:''}</span></span>`;
 function renderArrivals(){
  const rows=CREW.map(p=>({p,t:p.n===me?myTravel():S.travel[p.n]}));
  $('arrivals').innerHTML=`<div class="arr-h"><h3>Landing and flying out</h3><span class="muted">Fills in when each person adds their flights</span></div><div class="arr-g">${rows.map(({p,t})=>`<div class="arr-r${t?'':' none'}"><span class="av" style="--c:${p.c}">${p.n[0]}</span><b>${esc(p.n)}</b>
-  ${t?`<span class="leg">${t.in?`<a href="#d-${t.in.date}">↓ ${esc(dlabel(t.in.date))}${t.in.time?', '+esc(t.in.time):''}</a> <span class="muted">${esc(tAir(t.in.air))}</span>`:'<span class="muted">Landing not added</span>'}</span>
-  <span class="leg">${t.out?`<a href="#d-${t.out.date}">↑ ${esc(dlabel(t.out.date))}${t.out.time?', '+esc(t.out.time):''}</a> <span class="muted">${esc(tAir(t.out.air))}</span>`:'<span class="muted">Flight home not added</span>'}</span>`:'<span class="leg muted">No flights added yet</span>'}</div>`).join('')}</div>`;
+  ${t?`<span class="leg">${t.in?`<a href="#d-${t.in.date}">${PLANE.in} ${esc(dlabel(t.in.date))}${t.in.time?', '+esc(t.in.time):''}</a> <span class="muted">${esc(tAir(t.in.air))}</span>`:'<span class="muted">Landing not added</span>'}</span>
+  <span class="leg">${t.out?`<a href="#d-${t.out.date}">${PLANE.out} ${esc(dlabel(t.out.date))}${t.out.time?', '+esc(t.out.time):''}</a> <span class="muted">${esc(tAir(t.out.air))}</span>`:'<span class="muted">Flight home not added</span>'}</span>`:'<span class="leg muted">No flights added yet</span>'}</div>`).join('')}</div>`;
 }
 function dayStatus(n,k){
  if(!n||n==='all')return'';
@@ -671,7 +678,7 @@ function renderStrip(){
  const tk=key(new Date());
  $('marks').innerHTML=DATES.map((dt,i)=>{const k=key(dt),m=day(k).mark;return m?`<a class="mark${i>9?' r':''}" style="grid-column:${i>9?'1/'+(i+2):(i+1)+'/-1'}" href="#d-${k}">${esc(m)}</a>`:''}).join('');
  $('cells').innerHTML=DATES.map(dt=>{const k=key(dt),d=day(k);
-  return `<a class="cell${k===tk?' today':''}${d.mark?' flag':''}${dayStatus(filter,k)?' out':''}" style="${cv(d.city)}" href="#d-${k}" title="${esc(WD[dt.getDay()]+' '+dt.getDate()+' Jan · '+(d.city||'')+' · '+MODES[modeOf(d)])}"><span>${WD[dt.getDay()][0]}</span><b>${dt.getDate()}</b>${moves(k).length?`<span class="cmv">${moves(k).map(x=>`<i style="--c:${x.c}" title="${esc(x.n)} ${x.dir==='in'?'lands':'flies out'}">${x.dir==='in'?'↓':'↑'}</i>`).join('')}</span>`:''}<i class="mk mk-${modeOf(d)}"></i></a>`}).join('');
+  return `<a class="cell${k===tk?' today':''}${d.mark?' flag':''}${dayStatus(filter,k)?' out':''}" style="${cv(d.city)}" href="#d-${k}" title="${esc(WD[dt.getDay()]+' '+dt.getDate()+' Jan · '+(d.city||'')+' · '+MODES[modeOf(d)])}"><span>${WD[dt.getDay()][0]}</span><b>${dt.getDate()}</b>${moves(k).length?`<span class="cmv">${moves(k).map(x=>`<i style="--c:${x.c}" title="${esc(x.n)} ${x.dir==='in'?'lands':'flies out'}">${PLANE[x.dir]}</i>`).join('')}</span>`:''}<i class="mk mk-${modeOf(d)}"></i></a>`}).join('');
  const runs=[];DATES.forEach((dt,i)=>{const c=day(key(dt)).city||'?';const r=runs[runs.length-1];if(r&&r.c===c)r.n++;else runs.push({c,i,n:1})});
  $('cities').innerHTML=runs.map(r=>`<div class="city" style="grid-column:${r.i+1}/span ${r.n};${cv(r.c==='?'?'':r.c)}" title="${esc(r.c)}">${esc(r.c)}</div>`).join('');
  const legs=runs.map(r=>r.c).filter(c=>c!=='?');
