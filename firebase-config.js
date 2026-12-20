@@ -1,5 +1,5 @@
 // Firebase settings for the JAPAN 2027 site. These values are not secret:
-// the trip password and firestore.rules are what keep the data private.
+// each person's password and firestore.rules are what keep the data private.
 export const firebaseConfig = {
   "apiKey": "AIzaSyCjeN2wBxjei3JEEK76H-a2Fo1KuwQOFrs",
   "authDomain": "japan-2027-idf.firebaseapp.com",
@@ -8,4 +8,6 @@ export const firebaseConfig = {
   "messagingSenderId": "238019555141",
   "appId": "1:238019555141:web:dd3306ba6f85c03b30582c"
 };
-export const TRIP_EMAIL = 'crew@japan2027.trip';
+// Each person signs in as <name>@japan2027.trip, e.g. ivan@japan2027.trip.
+export const TRIP_DOMAIN = 'japan2027.trip';
+export const CREW_LOGINS = ['Ivan', 'Shae', 'Joeyy', 'Sammie', 'Isaac', 'Alex'];

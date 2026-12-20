@@ -4,9 +4,11 @@ Trip planner for Tokyo → Kyoto → Osaka, 13–27 January 2027.
 
 - **Site:** GitHub Pages, from this repo's `main` branch. `index.html` is the whole app.
 - **Data:** a Firebase Firestore database in its own free (Spark) project.
-- **Privacy:** the site asks for a shared trip password. The database rules in
-  `firestore.rules` only let that one login read or change anything, so the code
-  here holds no trip details or booking refs.
+- **Privacy:** each person signs in with their own login (`ivan@`, `shae@`,
+  `joeyy@`, `sammie@`, `isaac@`, `alex@japan2027.trip`). The rules in `firestore.rules` let all six
+  share the plans, and keep each person's flights, insurance, booking refs,
+  budget, solo spends and receipt photos in `private/<Name>/`, readable only by
+  them. The code here holds no trip details or booking refs.
 
 ## Making changes
 

@@ -8,10 +8,13 @@
 //   node scripts/db.js get days/2027-01-23
 //   node scripts/db.js set bookings/new-id '{"title":"…"}'     replaces the whole item
 //   node scripts/db.js merge days/2027-01-23 '{"mark":"…"}'     changes only these fields
+//   node scripts/db.js unset bookings/jl52 ref                    removes one field
 //   node scripts/db.js delete todo/abc123
 //   node scripts/db.js backup backup/trip-data.json             saves everything to a file
 //
-// Data shape: collections days (id YYYY-MM-DD), bookings, expenses, ideas, todo, meta.
+// Data shape: shared collections days (id YYYY-MM-DD), bookings, expenses, ideas, todo, meta.
+// Private, one area per person: private/<Ivan|Shae|Joeyy|Sammie|Isaac|Alex>/<bookings|refs|expenses|meta|receipts>/<id>.
+// Paths work for both, e.g. private/Ivan/bookings/jl52.
 
 const fs = require('fs');
 const path = require('path');
@@ -19,6 +22,9 @@ const { execSync } = require('child_process');
 
 const PROJECT = 'japan-2027-idf';
 const COLS = ['days', 'bookings', 'expenses', 'ideas', 'todo', 'meta'];
+const PEOPLE = ['Ivan', 'Shae', 'Joeyy', 'Sammie', 'Isaac', 'Alex'];
+const PCOLS = ['bookings', 'refs', 'expenses', 'meta', 'receipts'];
+const ALL = [...COLS, ...PEOPLE.flatMap(p => PCOLS.map(c => `private/${p}/${c}`))];
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
 
 function firebaseTools() {
@@ -73,33 +79,40 @@ async function list(tok, col) {
   } while (page);
   return out;
 }
-const check = p => { if (!/^[a-z]+\/[^/]+$/.test(p || '')) throw new Error('Path must look like collection/id'); return p; };
+const check = p => { if (!/^([a-z]+|private\/(Ivan|Shae|Joeyy|Sammie|Isaac|Alex)\/[a-z]+)\/[^/]+$/.test(p || '')) throw new Error('Path must look like collection/id or private/Name/collection/id'); return p; };
+const get = async (tok, p) => { const r = await fetch(`${BASE}/${check(p)}`, { headers: { Authorization: 'Bearer ' + tok } }); if (r.status === 404) return null; const j = await r.json(); if (!r.ok) throw new Error(`${r.status} ${j.error?.message || ''}`); return fromFields(j.fields || {}); };
+const setDoc = (tok, p, data) => call(tok, `${BASE}/${check(p)}`, { method: 'PATCH', body: JSON.stringify({ fields: toFields(data) }) });
+const unset = (tok, p, field) => call(tok, `${BASE}/${check(p)}?updateMask.fieldPaths=${encodeURIComponent('`' + field + '`')}`, { method: 'PATCH', body: JSON.stringify({ fields: {} }) });
+const del = (tok, p) => call(tok, `${BASE}/${check(p)}`, { method: 'DELETE' });
+module.exports = { token, list, get, setDoc, unset, del, PEOPLE };
 
-(async () => {
+if (require.main === module) (async () => {
   const [cmd, a, b] = process.argv.slice(2);
   const tok = await token();
   if (cmd === 'count') {
-    for (const c of COLS) console.log(c, Object.keys(await list(tok, c)).length);
+    for (const c of ALL) { const n = Object.keys(await list(tok, c)).length; if (n || COLS.includes(c)) console.log(c, n); }
   } else if (cmd === 'list') {
     for (const [id, d] of Object.entries(await list(tok, a))) console.log(JSON.stringify({ id, ...d }));
   } else if (cmd === 'get') {
-    const j = await call(tok, `${BASE}/${check(a)}`);
-    console.log(JSON.stringify(fromFields(j.fields || {}), null, 1));
+    console.log(JSON.stringify(await get(tok, a), null, 1));
   } else if (cmd === 'set' || cmd === 'merge') {
     const data = JSON.parse(b);
     const mask = cmd === 'merge' ? '?' + Object.keys(data).map(k => 'updateMask.fieldPaths=' + encodeURIComponent('`' + k + '`')).join('&') : '';
     await call(tok, `${BASE}/${check(a)}${mask}`, { method: 'PATCH', body: JSON.stringify({ fields: toFields(data) }) });
     console.log(cmd === 'set' ? 'Saved' : 'Updated', a);
+  } else if (cmd === 'unset') {
+    await unset(tok, a, b);
+    console.log('Removed', b, 'from', a);
   } else if (cmd === 'delete') {
     await call(tok, `${BASE}/${check(a)}`, { method: 'DELETE' });
     console.log('Deleted', a);
   } else if (cmd === 'backup') {
     const all = {};
-    for (const c of COLS) all[c] = await list(tok, c);
+    for (const c of ALL) { const o = await list(tok, c); if (Object.keys(o).length || COLS.includes(c)) all[c] = o; }
     fs.mkdirSync(path.dirname(a), { recursive: true });
     fs.writeFileSync(a, JSON.stringify(all, null, 1));
     console.log('Saved', Object.values(all).reduce((n, o) => n + Object.keys(o).length, 0), 'items to', a);
   } else {
-    console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 15).join('\n'));
+    console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 19).join('\n'));
   }
 })().catch(e => { console.error('Failed:', e.message); process.exit(1); });

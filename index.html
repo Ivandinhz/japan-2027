@@ -208,6 +208,12 @@ tfoot td{font-weight:900;border-bottom:0}
 #gate input{min-height:48px;border-radius:12px;border:0;padding:0 14px;color:#15171c;background:#fff}
 #gate button{background:#15171c;color:#fff}
 #gate .err{min-height:1.4em;font-weight:700}
+#gate .who{display:flex;gap:8px;flex-wrap:wrap}
+#gate .who label{flex:1 1 30%;display:flex;justify-content:center;align-items:center;min-height:48px;border-radius:12px;border:2px solid rgba(255,255,255,.6);font-weight:700;cursor:pointer}
+#gate .who input{position:absolute;opacity:0;width:1px;height:1px}
+#gate .who label:has(input:checked){background:#fff;color:#15171c;border-color:#fff}
+#gate .who label:has(input:focus-visible){outline:3px solid #15171c;outline-offset:2px}
+.lock{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--ink);color:var(--bg)}
 /* today */
 .tgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:860px){.tgrid{grid-template-columns:minmax(0,1fr)}}
@@ -299,7 +305,7 @@ dialog.view img{width:100%;height:auto;border-radius:12px}
 <div class="bar">
  <div class="wrap">
   <nav><a href="#today">Today</a><a href="#days">Days</a><a href="#bookings">Bookings</a><a href="#money">Money</a><a href="#receipts">Receipts</a><a href="#ideas">Inspiration</a><a href="#checklist">Checklist</a></nav>
-  <div class="me" id="me" role="group" aria-label="Whose trip to show"></div>
+  <div class="me" id="me" role="group" aria-label="Signed in"></div>
   <button class="ghost small" id="undo" hidden>Undo</button>
   <span class="status" id="status">Loading your plans…</span>
   <button type="button" class="mode" id="mode"></button>
@@ -338,7 +344,7 @@ dialog.view img{width:100%;height:auto;border-radius:12px}
  <div class="wrap">
   <div class="head">
    <div><h2>Money</h2><div class="muted" id="rateNote" style="margin-top:8px"></div></div>
-   <div class="row"><label for="budFor" class="muted" style="font-size:14px">Budget for</label><select id="budFor" style="width:auto"></select><button class="ghost small" id="editBud">Budget and rate</button><button class="small" id="addExp">Add spend</button></div>
+   <div class="row"><label for="budFor" class="muted" style="font-size:14px" hidden>Budget for</label><select id="budFor" style="width:auto" hidden></select><button class="ghost small" id="editBud">Budget and rate</button><button class="small" id="addExp">Add spend</button></div>
   </div>
   <div class="figs" id="figs"></div>
   <div class="mgrid">
@@ -390,15 +396,18 @@ dialog.view img{width:100%;height:auto;border-radius:12px}
 </section>
 
 <footer class="band muted">
- <div class="wrap">Map links open Google Maps. Directions use public transport. Booking refs stay hidden until you tap Show refs.
+ <div class="wrap">Map links open Google Maps. Directions use public transport. Your booking refs, budget, private bookings, solo spends and receipt photos are only visible to you.
   <div class="foot-tools"><a href="#today" style="font-weight:700;color:var(--ai)">Emergency numbers</a><button type="button" id="signOut">Sign out on this device</button><label>Restore from backup file<input type="file" id="restore" accept="application/json" hidden></label></div></div>
 </footer>
 
 <div id="gate" hidden>
  <form id="gateForm">
   <h1>JAPAN 2027 <span class="flag-jp" role="img" aria-label="Japan flag"></span></h1>
-  <p>Enter the trip password to open the planner.</p>
-  <input id="gatePw" type="password" autocomplete="current-password" aria-label="Trip password" placeholder="Trip password" required>
+  <p id="gateMsg">Who are you?</p>
+  <div class="who" role="radiogroup" aria-label="Who are you">
+   <label><input type="radio" name="gateWho" value="Ivan" required>Ivan</label><label><input type="radio" name="gateWho" value="Shae">Shae</label><label><input type="radio" name="gateWho" value="Joeyy">Joeyy</label><label><input type="radio" name="gateWho" value="Sammie">Sammie</label><label><input type="radio" name="gateWho" value="Isaac">Isaac</label><label><input type="radio" name="gateWho" value="Alex">Alex</label>
+  </div>
+  <input id="gatePw" type="password" autocomplete="current-password" aria-label="Your password" placeholder="Your password" required>
   <button>Open planner</button>
   <div class="err" id="gateErr" role="alert"></div>
  </form>
@@ -413,23 +422,32 @@ dialog.view img{width:100%;height:auto;border-radius:12px}
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {initializeFirestore,collection,onSnapshot,doc,getDoc,setDoc,deleteDoc,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import {firebaseConfig,TRIP_EMAIL} from './firebase-config.js';
+import {firebaseConfig,TRIP_DOMAIN,CREW_LOGINS} from './firebase-config.js';
 const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=initializeFirestore(app,{ignoreUndefinedProperties:true});
 const api={
- collection:c=>({onSnapshot:(cb,err)=>onSnapshot(collection(fs,c),s=>cb({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))}),err)}),
- doc:p=>{const[c,id]=p.split('/');const r=doc(fs,c,id);return{set:d=>setDoc(r,d),delete:()=>deleteDoc(r),get:()=>getDoc(r).then(x=>x.exists()?x.data():null)}}
+ me:null,
+ collection:c=>({onSnapshot:(cb,err)=>onSnapshot(collection(fs,...c.split('/')),s=>cb({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))}),err)}),
+ doc:p=>{const r=doc(fs,...p.split('/'));return{set:d=>setDoc(r,d),delete:()=>deleteDoc(r),get:()=>getDoc(r).then(x=>x.exists()?x.data():null)}}
 };
+const nameOf=u=>CREW_LOGINS.find(n=>u&&u.email===n.toLowerCase()+'@'+TRIP_DOMAIN)||null;
 const gate=document.getElementById('gate'),err=document.getElementById('gateErr');
 let ready=false;
-onAuthStateChanged(auth,u=>{gate.hidden=!!u;if(u&&!ready){ready=true;window.__tripReady(api)}});
+try{const last=localStorage.getItem('jp27-me');const i=document.querySelector(`#gate input[value="${last}"]`);if(i)i.checked=true}catch(e){}
+onAuthStateChanged(auth,u=>{
+ const n=nameOf(u);
+ if(u&&!n){signOut(auth);document.getElementById('gateMsg').textContent='The planner now has a login each. Pick your name and use your own password.';return}
+ gate.hidden=!!n;
+ if(n&&!ready){ready=true;api.me=n;try{localStorage.setItem('jp27-me',n)}catch(e){}window.__tripReady(api)}});
 document.getElementById('gateForm').onsubmit=async e=>{e.preventDefault();err.textContent='';
- try{await signInWithEmailAndPassword(auth,TRIP_EMAIL,document.getElementById('gatePw').value)}
- catch(x){err.textContent=x.code==='auth/too-many-requests'?'Too many tries. Wait a minute and try again.':'That password didn’t work.'}};
+ const who=(document.querySelector('#gate input[name=gateWho]:checked')||{}).value;
+ if(!who){err.textContent='Pick your name first.';return}
+ try{await signInWithEmailAndPassword(auth,who.toLowerCase()+'@'+TRIP_DOMAIN,document.getElementById('gatePw').value)}
+ catch(x){err.textContent=x.code==='auth/too-many-requests'?'Too many tries. Wait a minute and try again.':'That password didn’t work for '+who+'.'}};
 document.getElementById('signOut').onclick=()=>signOut(auth).then(()=>location.reload());
 document.getElementById('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;
  if(!confirm('Copy everything in '+f.name+' into the planner? Items with the same name get replaced.'))return;
  const data=JSON.parse(await f.text());let b=writeBatch(fs),n=0;
- for(const[c,docs]of Object.entries(data))for(const[id,v]of Object.entries(docs)){b.set(doc(fs,c,id),v);if(++n%400===0){await b.commit();b=writeBatch(fs)}}
+ for(const[c,docs]of Object.entries(data))for(const[id,v]of Object.entries(docs)){if(c.startsWith('private/')&&!c.startsWith('private/'+api.me+'/'))continue;b.set(doc(fs,...c.split('/'),id),v);if(++n%400===0){await b.commit();b=writeBatch(fs)}}
  await b.commit();alert('Restored '+n+' items.');e.target.value=''};
 </script>
 <script>
@@ -452,9 +470,7 @@ const maps=(place,city)=>'https://www.google.com/maps/search/?api=1&query='+enco
 const dir=(a,b,city)=>'https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent(a+', '+(city||'Japan'))+'&destination='+encodeURIComponent(b+', '+(city||'Japan'));
 
 let db=null,showRefs=false,filter='all',undoOp=null,allBk=false;
-let me=null;try{me=localStorage.getItem('jp27-me')}catch(e){}
-if(!CREW.some(p=>p.core&&p.n===me))me=null;
-if(me)filter=me;
+let me=null;
 const S={days:{},bookings:{},ideas:{},todo:{},expenses:{},meta:{}};
 const loaded={};
 
@@ -476,9 +492,8 @@ function setMe(n){
  allBk=false;render();
 }
 function renderMe(){
- $('me').innerHTML='<span class="lbl">Viewing as</span>'+CREW.filter(p=>p.core).map(p=>`<button type="button" data-me="${p.n}" style="--c:${p.c}" aria-pressed="${me===p.n}"><span class="av" style="--c:${p.c}">${p.n[0]}</span>${p.n}</button>`).join('')+`<button type="button" class="all" data-me="" aria-pressed="${!me}">Everyone</button>`;
- const pk=$('pick');pk.hidden=!!me;
- if(!me)pk.innerHTML='<span>Who are you? Pick yourself to see your own flights, stays and days.</span>'+CREW.filter(p=>p.core).map(p=>`<button type="button" class="small" data-me="${p.n}">I’m ${p.n}</button>`).join('');
+ $('me').innerHTML=me?`<span class="lbl">Signed in as</span><button type="button" style="--c:${col(me)}" aria-pressed="true" tabindex="-1"><span class="av" style="--c:${col(me)}">${me[0]}</span>${esc(me)}</button><button type="button" class="all" data-signout>Sign out</button>`:'<span class="lbl">Signing in…</span>';
+ $('pick').hidden=true;
  // sub line
  if(me){const ks=DATES.map(key).filter(k=>(day(k).who||[]).includes(me));
   const cities=[...new Set(ks.map(k=>day(k).city).filter(Boolean).map(c=>/fuji|kawaguchi/i.test(c)?null:c).filter(Boolean))];
@@ -545,7 +560,7 @@ function renderBookings(){
  $('bkNote').innerHTML=me&&hid?(allBk?`Showing everyone’s bookings. <button type="button" data-allbk="0">Just ${esc(me)}’s</button>`:`Showing ${esc(me)}’s bookings. ${hid} more for others. <button type="button" data-allbk="1">Show everyone’s</button>`):'';
  $('bkList').innerHTML=list.map(b=>`<div class="b">
   <div class="k">${esc(b.kind||'Other')}</div>
-  <div><div class="ti">${esc(b.title)}</div><div class="d">${esc(b.when||'')}${b.detail?' · '+esc(b.detail):''}</div>${(b.who||[]).length?`<div class="for">For ${esc(b.who.join(', '))}</div>`:''}</div>
+  <div><div class="ti">${esc(b.title)}</div><div class="d">${esc(b.when||'')}${b.detail?' · '+esc(b.detail):''}</div>${b.priv?'<div class="for"><span class="lock">Only you</span></div>':(b.who||[]).length?`<div class="for">For ${esc(b.who.join(', '))}</div>`:''}</div>
   <div>${b.ref?`<span class="muted" style="font-size:13px">Ref </span><span class="ref">${mask(b.ref)}</span>`:''}</div>
   <div class="acts"><span class="st ${b.status==='booked'?'booked':'tobook'}">${b.status==='booked'?'Booked':'To book'}</span>${safe(b.link)?`<a href="${esc(b.link)}" target="_blank" rel="noopener" style="font-size:14px;font-weight:700;align-self:center">Manage</a>`:''}<button class="ghost small" data-bk="${esc(b.id)}">Edit</button></div>
  </div>`).join('')||'<div class="empty">No bookings yet.</div>';
@@ -592,11 +607,11 @@ function renderMoney(){
  $('figs').innerHTML=`<div class="fig main"><div class="l">${esc(P)}'s spend so far</div><div class="v">${fmt(mine)}</div>
    ${bud?`<div class="meter${mine>bud?' over':''}"><i style="width:${pct}%"></i></div><div class="l" style="margin-top:6px">${mine>bud?fmt(mine-bud)+' over':fmt(bud-mine)+' left'} of ${fmt(bud)} budget</div>`:'<div class="l" style="margin-top:8px">No budget set yet</div>'}</div>
   <div class="fig"><div class="l">${esc(P)}'s upcoming costs</div><div class="v">${fmt(coming)}</div><div class="l">Estimates not paid yet</div></div>
-  <div class="fig"><div class="l">Whole trip, all of you</div><div class="v">${fmt(total)}</div><div class="l">${paid.length} payments logged</div></div>`;
+  <div class="fig"><div class="l">Shared spending, all of you</div><div class="v">${fmt(paid.filter(e=>!e.priv).reduce((t,e)=>t+aud(e),0))}</div><div class="l">${paid.filter(e=>!e.priv).length} shared payments. Spends only for one person stay private.</div></div>`;
  /* accommodation split */
  const stays=ex.filter(e=>e.cat==='Stay');
  const linked=new Set(stays.map(e=>e.bk).filter(Boolean));
- const open=Object.values(S.bookings).filter(b=>b.kind==='Stay'&&!linked.has(b.id)).sort((a,b)=>(a.order??99)-(b.order??99));
+ const open=Object.values(S.bookings).filter(b=>b.kind==='Stay'&&!linked.has(b.id)&&forMe(b)).sort((a,b)=>(a.order??99)-(b.order??99));
  const sTot=stays.reduce((t,e)=>t+aud(e),0);
  const per=CORE.map(n=>stays.reduce((t,e)=>t+share(e,n),0));
  $('splitTbl').innerHTML=`<thead><tr><th>Stay</th><th class="n">Total</th><th class="n">Each</th><th>Paid by</th></tr></thead><tbody>`+
@@ -648,9 +663,10 @@ async function shrink(file){
  URL.revokeObjectURL(img.src);return out;
 }
 const imgCache={};
+const rOwner=e=>e.rby||e.by||e.paidBy;
 async function receiptImg(rid){
- if(!rid||!db?.doc)return null;
- if(!(rid in imgCache))imgCache[rid]=db.doc('receipts/'+rid).get().then(d=>d?.img||null).catch(()=>null);
+ if(!rid||!db?.doc||!me)return null;
+ if(!(rid in imgCache))imgCache[rid]=db.doc(`private/${me}/receipts/${rid}`).get().then(d=>d?.img||null).catch(()=>null);
  return imgCache[rid];
 }
 /* tokyo-time helpers */
@@ -692,7 +708,7 @@ function editExp(id,pre={}){
  $('f-title').oninput=e=>{if(!catTouched){const g=guessCat(e.target.value);if(g)setCat(g)}};
  $('f-cats').onchange=e=>{catTouched=true;setCat(e.target.value);if(e.target.value==='Stay')F.querySelectorAll('input[name=split]').forEach(i=>i.checked=CORE.includes(i.value))};
  $('f-date').onchange=e=>{const w=day(e.target.value).who||[];const pb=$('f-paid').value;if(!old&&w.length)F.querySelectorAll('input[name=split]').forEach(i=>i.checked=w.includes(i.value)||i.value===pb)};
- if(x.receipt)receiptImg(x.receipt).then(u=>{if(u&&$('f-prev')){$('f-prev').src=u;$('f-prev').hidden=false}});
+ if(x.receipt&&rOwner(x)===me)receiptImg(x.receipt).then(u=>{if(u&&$('f-prev')){$('f-prev').src=u;$('f-prev').hidden=false}});
  $('f-photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('f-pmsg').textContent='Preparing photo…';
   try{photo=await shrink(f);$('f-prev').src=photo;$('f-prev').hidden=false;$('f-pmsg').textContent=''}catch(err){photo=null;$('f-pmsg').textContent=err.message}};
  F.onsubmit=async e=>{e.preventDefault();
@@ -701,11 +717,11 @@ function editExp(id,pre={}){
   const item={...x,title:$('f-title').value.trim(),cat,date:$('f-date').value,amount:amt,cur,paidBy:$('f-paid').value,split:sp.length?sp:[$('f-paid').value],bk:cat==='Stay'?$('f-bk').value:'',note:$('f-note').value.trim(),planned:$('f-plan').checked,by:x.by||me||$('f-paid').value};
   if(cur==='JPY')item.rate=Math.round((itemRate||liveRate())*100)/100;else delete item.rate;
   if(photo&&db){$('save').disabled=true;$('f-pmsg').textContent='Uploading…';
-   const rid=x.receipt||uid();
-   try{await db.doc('receipts/'+rid).set({id:rid,exp:item.id,by:item.by,img:photo,at:Date.now()});imgCache[rid]=Promise.resolve(photo);item.receipt=rid}
+   const rid=(rOwner(x)===me&&x.receipt)||uid();
+   try{await db.doc(`private/${me}/receipts/${rid}`).set({id:rid,exp:item.id,img:photo,at:Date.now()});imgCache[rid]=Promise.resolve(photo);item.receipt=rid;item.rby=me}
    catch(err){$('save').disabled=false;$('f-pmsg').textContent='Couldn’t upload the photo. Check your connection and try again.';return}}
   put('expenses',item.id,item);dlg.close()};
- if($('del'))$('del').onclick=()=>{if(x.receipt&&!confirm('Delete this spend and its receipt photo?'))return;put('expenses',x.id,null);if(x.receipt&&db)db.doc('receipts/'+x.receipt).delete().catch(()=>{});dlg.close()};
+ if($('del'))$('del').onclick=()=>{if(x.receipt&&!confirm('Delete this spend and its receipt photo?'))return;put('expenses',x.id,null);if(x.receipt&&db&&rOwner(x)===me)db.doc(`private/${me}/receipts/${x.receipt}`).delete().catch(()=>{});dlg.close()};
  open();
  if(!old)setTimeout(()=>$('f-amt').focus(),50);
 }
@@ -714,9 +730,10 @@ function editBud(){
  F.innerHTML=`<h3>Budget and exchange rate</h3>
   <label>Yen per A$1<input id="f-rate" type="number" step="0.01" min="1" inputmode="decimal" value="${esc(rate())}"></label>
   <div class="muted" style="font-size:14px">Check today's rate before you go and update it here.</div>
-  ${CORE.map(n=>`<label>${n}'s trip budget (A$, flights and everything)<input id="b-${n}" type="number" step="1" min="0" inputmode="decimal" value="${esc(b[n]??'')}"></label>`).join('')}
+  <label>${esc(me)}’s trip budget (A$, flights and everything)<input id="b-me" type="number" step="1" min="0" inputmode="decimal" value="${esc(b[me]??'')}"></label>
+  <div class="muted" style="font-size:14px">Only you can see your budget. The exchange rate is shared.</div>
   <div class="dfoot"><span></span><div class="row"><button type="button" class="ghost" id="cancel">Cancel</button><button>Save</button></div></div>`;
- F.onsubmit=e=>{e.preventDefault();const nb={...b};CORE.forEach(n=>{const v=$('b-'+n).value;if(v==='')delete nb[n];else nb[n]=+v});
+ F.onsubmit=e=>{e.preventDefault();const v=$('b-me').value,nb=v===''?{}:{[me]:+v};
   put('meta','settings',{...st,id:'settings',rate:+$('f-rate').value||100,budgets:nb});dlg.close()};
  open();
 }
@@ -782,7 +799,7 @@ function sosHtml(){
 /* today */
 function renderToday(){
  const W=$('todayWrap');
- if(!me){W.innerHTML=`<div class="head"><h2>Today</h2></div><div class="tcard"><p style="margin:0">Pick who you are to see your day.</p><div class="acts2">${CREW.filter(p=>p.core).map(p=>`<button type="button" data-me="${p.n}">I’m ${p.n}</button>`).join('')}</div></div><div style="margin-top:18px">${sosHtml()}</div>`;return}
+ if(!me){W.innerHTML=`<div class="head"><h2>Today</h2></div><div class="tcard"><p style="margin:0">Loading your day…</p></div><div style="margin-top:18px">${sosHtml()}</div>`;return}
  const now=tokyoNow(),first=key(DATES[0]),lastK=key(DATES[N-1]);
  const before=now.k<first,after=now.k>lastK;
  const k=before?first:after?lastK:now.k,dt=DATES.find(d=>key(d)===k),d=day(k);
@@ -808,13 +825,13 @@ function renderToday(){
 /* receipts */
 let rcCat='All';
 function renderReceipts(){
- if(!me){$('rcHead').textContent='Receipts';$('rcNote').textContent='Pick who you are (top bar) to see and upload your receipts.';$('rcFigs').innerHTML='';$('rcCats').innerHTML='';$('rcList').innerHTML='';return}
+ if(!me){$('rcHead').textContent='Receipts';$('rcNote').textContent='Loading…';$('rcFigs').innerHTML='';$('rcCats').innerHTML='';$('rcList').innerHTML='';return}
  $('rcHead').textContent=`${me}’s receipts`;
  const mine=Object.values(S.expenses).filter(e=>!e.planned&&(e.paidBy===me||e.by===me)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.id>a.id?1:-1));
  const paid=mine.filter(e=>e.paidBy===me).reduce((t,e)=>t+aud(e),0);
  const shareMe=Object.values(S.expenses).filter(e=>!e.planned).reduce((t,e)=>t+share(e,me),0);
  const yenPaid=mine.filter(e=>e.paidBy===me&&e.cur==='JPY').reduce((t,e)=>t+(+e.amount||0),0);
- $('rcNote').innerHTML=`Snap a receipt, pick what it was for, and it’s added to Money and the settle-up. Yen is converted at the rate on the day you log it${fx?` (today ¥${fx.rate.toFixed(2)} = A$1)`:''}.`;
+ $('rcNote').innerHTML=`Snap a receipt, pick what it was for, and it’s added to Money and the settle-up. Photos, and spends that are only yours, stay private to you. Yen is converted at the rate on the day you log it${fx?` (today ¥${fx.rate.toFixed(2)} = A$1)`:''}.`;
  $('rcFigs').innerHTML=`<div class="fig main"><div class="l">${esc(me)} has paid</div><div class="v">${fmt(paid)}</div><div class="l">${yenPaid?yen(yenPaid)+' of it in yen':'Across '+mine.length+' spends'}</div></div>
   <div class="fig"><div class="l">${esc(me)}’s share of everything</div><div class="v">${fmt(shareMe)}</div><div class="l">After splitting with the others</div></div>
   <div class="fig"><div class="l">Receipts uploaded</div><div class="v">${mine.filter(e=>e.receipt).length}</div><div class="l">of ${mine.length} spends</div></div>`;
@@ -824,8 +841,8 @@ function renderReceipts(){
   return `<label><input type="radio" name="rccat" value="${c}"${c===rcCat?' checked':''}>${c} <span class="muted" style="font-size:13px">${fmt(v)}</span></label>`}).join('');
  const list=mine.filter(e=>rcCat==='All'||(e.cat||'Other')===rcCat);
  $('rcList').innerHTML=list.map(e=>`<div class="rc">
-   <button type="button" class="th" ${e.receipt?`data-rview="${esc(e.receipt)}" aria-label="View receipt for ${esc(e.title)}"`:`data-exp="${esc(e.id)}" aria-label="Add a receipt photo for ${esc(e.title)}"`}>${e.receipt?`<img data-rid="${esc(e.receipt)}" alt="">`:'No photo'}</button>
-   <div><div class="ti">${esc(e.title)}</div><div class="d"><span class="ctag">${esc(e.cat||'Other')}</span>${esc(dlabel(e.date))}${e.paidBy!==me?' · paid by '+esc(e.paidBy):''}${(e.split||[]).length>1?' · split with '+esc(e.split.filter(n=>n!==me).join(', ')):''}</div></div>
+   ${e.receipt&&rOwner(e)!==me?`<span class="th" title="Only ${esc(rOwner(e))} can see this photo">${esc(rOwner(e))}’s photo</span>`:`<button type="button" class="th" ${e.receipt?`data-rview="${esc(e.receipt)}" aria-label="View receipt for ${esc(e.title)}"`:`data-exp="${esc(e.id)}" aria-label="Add a receipt photo for ${esc(e.title)}"`}>${e.receipt?`<img data-rid="${esc(e.receipt)}" alt="">`:'No photo'}</button>`}
+   <div><div class="ti">${esc(e.title)}</div><div class="d"><span class="ctag">${esc(e.cat||'Other')}</span>${e.priv?'<span class="lock">Only you</span> ':''}${esc(dlabel(e.date))}${e.paidBy!==me?' · paid by '+esc(e.paidBy):''}${(e.split||[]).length>1?' · split with '+esc(e.split.filter(n=>n!==me).join(', ')):''}</div></div>
    <div class="n">${e.cur==='JPY'?`<b>${yen(e.amount)}</b><span class="muted" style="font-size:14px">≈ ${fmt(aud(e))} at ¥${(+e.rate||rate()).toFixed(2)}</span>`:`<b>${fmt(aud(e))}</b>`}<button class="ghost small" data-exp="${esc(e.id)}" style="margin-top:4px">Edit</button></div>
   </div>`).join('')||`<div class="empty">No spends logged by ${esc(me)} yet. Tap <b>Upload a receipt</b> or <b>+ Spend</b>.</div>`;
  $('rcList').querySelectorAll('img[data-rid]').forEach(im=>receiptImg(im.dataset.rid).then(u=>{if(u)im.src=u;else im.parentElement.textContent='Photo'}));
@@ -866,13 +883,48 @@ render();
 
 /* saving */
 const status=t=>$('status').textContent=t;
+/* Shared data lives in days, bookings, expenses, ideas, todo, meta.
+   Your own data lives in private/<you>/{bookings,refs,expenses,meta,receipts}; only you can read it. */
+const RAW={};
+const mine=c=>`private/${me}/${c}`;
+function merge(){
+ const g=c=>RAW[c]||{};
+ const bk={};Object.values(g('bookings')).forEach(b=>bk[b.id]={...b});
+ Object.values(g(mine('bookings'))).forEach(b=>bk[b.id]={...b,priv:true});
+ Object.values(g(mine('refs'))).forEach(x=>{if(bk[x.id]&&!bk[x.id].priv)bk[x.id].ref=x.ref});
+ S.bookings=bk;
+ const ex={};Object.values(g('expenses')).forEach(e=>ex[e.id]={...e});
+ Object.values(g(mine('expenses'))).forEach(e=>ex[e.id]={...e,priv:true});
+ S.expenses=ex;
+ const ms={...g('meta')},st={...(ms.settings||{id:'settings'})},pm=g(mine('meta')).settings;
+ st.budgets=pm&&pm.budget!=null?{[me]:pm.budget}:{};ms.settings=st;S.meta=ms;
+}
+const solo=e=>e&&e.paidBy===me&&(e.split||[]).length===1&&e.split[0]===me;
+function writes(col,id,data,prev){
+ const P=c=>`private/${me}/${c}/${id}`,W=[];
+ if(col==='bookings'){
+  if(!data){W.push([prev?.priv?P('bookings'):'bookings/'+id,null]);if(!prev?.priv)W.push([P('refs'),null]);return W}
+  const{priv,ref,...rest}=data;
+  if(priv){W.push([P('bookings'),{...rest,ref:ref||''}]);if(prev&&!prev.priv)W.push(['bookings/'+id,null],[P('refs'),null])}
+  else{W.push(['bookings/'+id,rest],[P('refs'),ref?{id,ref}:null]);if(prev?.priv)W.push([P('bookings'),null])}
+  return W}
+ if(col==='expenses'){
+  if(!data)return[[prev?.priv?P('expenses'):'expenses/'+id,null]];
+  const{priv,...rest}=data;
+  if(solo(data)){W.push([P('expenses'),rest]);if(prev&&!prev.priv)W.push(['expenses/'+id,null])}
+  else{W.push(['expenses/'+id,rest]);if(prev?.priv)W.push([P('expenses'),null])}
+  return W}
+ if(col==='meta'&&id==='settings'&&data){const{budgets,...rest}=data,b=(budgets||{})[me];
+  return[['meta/settings',rest],[P('meta'),b==null||b===''?null:{id:'settings',budget:+b}]]}
+ return[[col+'/'+id,data]];
+}
 async function put(col,id,data){
  if(!db){status('Can’t save yet — still connecting');return}
  const prev=S[col][id]?JSON.parse(JSON.stringify(S[col][id])):null;
  undoOp={col,id,prev};$('undo').hidden=false;
  if(data)S[col][id]=data;else delete S[col][id];render();
  status('Saving…');
- try{data?await db.doc(col+'/'+id).set(data):await db.doc(col+'/'+id).delete();status('Saved')}
+ try{for(const[path,v]of writes(col,id,data,prev))v?await db.doc(path).set(v):await db.doc(path).delete();status('Saved')}
  catch(e){status('Couldn’t save — check you can edit this page')}
 }
 $('undo').onclick=()=>{if(!undoOp)return;const {col,id,prev}=undoOp;put(col,id,prev).then(()=>{undoOp=null;$('undo').hidden=true})};
@@ -910,15 +962,17 @@ function editBooking(id){
   <div class="g2"><label>Type<select id="f-kind">${KINDS.map(k=>`<option${b.kind===k?' selected':''}>${k}</option>`).join('')}</select></label>
   <label>Status<select id="f-st"><option value="tobook">To book</option><option value="booked"${b.status==='booked'?' selected':''}>Booked</option></select></label></div>
   ${field('f-title','What',b.title,'text','required')}
-  <div class="g2">${field('f-when','When',b.when,'text','placeholder="e.g. 13–19 Jan"')}${field('f-ref','Booking ref',b.ref)}</div>
+  <div class="g2">${field('f-when','When',b.when,'text','placeholder="e.g. 13–19 Jan"')}${field('f-ref','Booking ref (only you see it)',b.ref)}</div>
   ${field('f-detail','Details',b.detail)}${field('f-link','Link',b.link,'url','placeholder="https://"')}
-  <label>Who it’s for</label>${whoBoxes(b.who||[],'bwho')}
+  <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="f-priv" style="width:20px;height:20px;min-height:0"${b.priv||(!S.bookings[id]&&/Flight|Insurance/.test(b.kind))?' checked':''}>Only me. Hide this booking from the others.</label>
+  <div id="whoWrap"><label>Who it’s for</label>${whoBoxes(b.who||[],'bwho')}</div>
   <div id="stayAddr" class="g2">${field('f-addr','Address (English)',b.address)}${field('f-addrJa','Address in Japanese (for taxis)',b.addressJa,'text','lang="ja"')}</div>
   <div class="g2" id="stayDates">${field('f-from','Check-in date',b.from,'date','min="2027-01-01" max="2027-02-28"')}${field('f-to','Check-out date',b.to,'date','min="2027-01-01" max="2027-02-28"')}</div>
   <div class="g2" id="flyCodes">${field('f-num','Flight number',b.num,'text','placeholder="JL52"')}<div class="g2">${field('f-dep','From',b.dep,'text','placeholder="SYD" maxlength="4"')}${field('f-arr','To',b.arr,'text','placeholder="HND" maxlength="4"')}</div></div>
   <div class="dfoot">${S.bookings[id]?'<button type="button" class="del" id="del">Delete</button>':'<span></span>'}<div class="row"><button type="button" class="ghost" id="cancel">Cancel</button><button>Save</button></div></div>`;
- F.onsubmit=e=>{e.preventDefault();put('bookings',b.id,{...b,kind:$('f-kind').value,status:$('f-st').value,title:$('f-title').value.trim(),when:$('f-when').value.trim(),ref:$('f-ref').value.trim(),detail:$('f-detail').value.trim(),link:$('f-link').value.trim(),who:checked('bwho'),address:$('f-addr').value.trim(),addressJa:$('f-addrJa').value.trim(),from:$('f-from').value,to:$('f-to').value,num:$('f-num').value.trim(),dep:$('f-dep').value.trim().toUpperCase(),arr:$('f-arr').value.trim().toUpperCase()});dlg.close()};
- const kindUI=()=>{const k=$('f-kind').value;$('stayDates').hidden=k!=='Stay';$('stayAddr').hidden=k!=='Stay';$('flyCodes').hidden=k!=='Flight'};$('f-kind').onchange=kindUI;kindUI();
+ F.onsubmit=e=>{e.preventDefault();put('bookings',b.id,{...b,kind:$('f-kind').value,status:$('f-st').value,title:$('f-title').value.trim(),when:$('f-when').value.trim(),ref:$('f-ref').value.trim(),detail:$('f-detail').value.trim(),link:$('f-link').value.trim(),priv:$('f-priv').checked,who:$('f-priv').checked?[me]:checked('bwho'),address:$('f-addr').value.trim(),addressJa:$('f-addrJa').value.trim(),from:$('f-from').value,to:$('f-to').value,num:$('f-num').value.trim(),dep:$('f-dep').value.trim().toUpperCase(),arr:$('f-arr').value.trim().toUpperCase()});dlg.close()};
+ let privTouched=!!S.bookings[id];$('f-priv').onchange=()=>{privTouched=true;$('whoWrap').hidden=$('f-priv').checked};$('whoWrap').hidden=$('f-priv').checked;
+ const kindUI=()=>{const k=$('f-kind').value;if(!privTouched){$('f-priv').checked=/Flight|Insurance/.test(k);$('whoWrap').hidden=$('f-priv').checked}$('stayDates').hidden=k!=='Stay';$('stayAddr').hidden=k!=='Stay';$('flyCodes').hidden=k!=='Flight'};$('f-kind').onchange=kindUI;kindUI();
  if($('del'))$('del').onclick=()=>{put('bookings',b.id,null);dlg.close()};
  open();
 }
@@ -941,7 +995,7 @@ function open(){$('cancel').onclick=()=>dlg.close();
 
 /* events */
 document.addEventListener('click',e=>{
- const mb=e.target.closest('[data-me]');if(mb){setMe(mb.dataset.me);return}
+ if(e.target.closest('[data-signout]')){$('signOut').click();return}
  const tx=e.target.closest('[data-taxi]');if(tx){e.preventDefault();taxiCard(tx.dataset.taxi);return}
  const vw=e.target.closest('[data-rview]');if(vw){viewReceipt(vw.dataset.rview);return}
  const ab=e.target.closest('[data-allbk]');if(ab){allBk=ab.dataset.allbk==='1';renderBookings();return}
@@ -977,12 +1031,14 @@ addEventListener('claude:export',e=>e.detail.setRows('#dayGrid',DATES.map(dt=>{c
  const timer=setTimeout(()=>status('Still loading… check your connection'),10000);
  try{db=await window.tripDB}catch(e){db=null}
  if(!db){clearTimeout(timer);status('Couldn’t connect to the planner');return}
- for(const col of Object.keys(S)){
+ me=db.me;filter=me;budFor=me;$('filter').value=me;$('budFor').innerHTML=`<option>${esc(me)}</option>`;$('budFor').value=me;
+ const PATHS=['days','ideas','todo','bookings','expenses','meta',...['bookings','refs','expenses','meta'].map(mine)];
+ for(const col of PATHS){
   db.collection(col).onSnapshot(snap=>{
    clearTimeout(timer);const o={};
    snap.docs.forEach(d=>{const v={...d.data()};const id=v.id||d.id||v.date;v.id=id;o[id]=v});
-   S[col]=o;loaded[col]=1;render();
-   if(Object.keys(loaded).length===Object.keys(S).length)status(undoOp?$('status').textContent:'Up to date');
+   RAW[col]=o;if(['days','ideas','todo'].includes(col))S[col]=o;else merge();loaded[col]=1;render();
+   if(Object.keys(loaded).length===PATHS.length)status(undoOp?$('status').textContent:'Up to date');
   },()=>{clearTimeout(timer);status('Couldn’t load saved plans')});
  }
 })();
