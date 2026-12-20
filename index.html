@@ -209,7 +209,25 @@ tfoot td{font-weight:900;border-bottom:0}
 .mark .ml{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;white-space:nowrap}
 .mark .ml b{font-weight:700}
 .mark .md{display:none;font-size:11px;font-weight:700;color:#d93a2b;text-transform:uppercase;letter-spacing:.04em}
-@media(max-width:700px){.mark .md{display:block}.cmv{display:none!important}}
+@media(max-width:700px){.mark .md{display:block}}
+.calhead,.calkey{display:none}
+@media(max-width:700px){
+ .calhead{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px;text-align:center;font-size:12px;font-weight:700;opacity:.8}
+ .cells{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+ .cells .cell:first-child{grid-column-start:var(--start,1)}
+ .cell{min-height:60px;padding:7px 2px 6px;border-radius:12px;justify-content:flex-start;gap:5px}
+ .cell>span:first-child{display:none}
+ .cell b{font-size:20px}
+ .cell .mk{margin-top:auto}
+ .cell .cmv{flex-wrap:nowrap;gap:0}
+ .cell .cmv i{width:15px;height:15px;margin:0 -2px}
+ .cell .cmv .pl-ic{width:9px;height:9px}
+ .cities{display:none}
+ .calkey{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:13px;font-weight:600}
+ .calkey span{display:inline-flex;align-items:center;gap:6px}
+ .calkey i{width:12px;height:12px;border-radius:4px;background:var(--cc);border:1px solid rgba(255,255,255,.7)}
+ .calkey em{font-style:normal;opacity:.75;font-weight:500}
+}
 .mark .ml .pl-ic{width:14px;height:14px;color:#5d6170}
 /* landing and flying out */
 .arrivals{background:var(--card);border-radius:18px;padding:16px 18px;margin-bottom:18px;box-shadow:var(--shadow)}
@@ -401,8 +419,10 @@ dialog.view img{width:100%;height:auto;border-radius:12px}
   </div>
   <div class="strip">
    <div class="marks" id="marks"></div>
+   <div class="calhead" id="calhead" aria-hidden="true"></div>
    <div class="cells" id="cells"></div>
    <div class="cities" id="cities"></div>
+   <div class="calkey" id="calkey"></div>
   </div>
  </div>
 </header>
@@ -710,6 +730,10 @@ function renderStrip(){
   return `<a class="cell${k===tk?' today':''}${d.mark?' flag':''}${dayStatus(filter,k)?' out':''}" style="${cv(d.city)}" href="#d-${k}" title="${esc(WD[dt.getDay()]+' '+dt.getDate()+' Jan · '+(d.city||'')+' · '+MODES[modeOf(d)])}"><span>${WD[dt.getDay()][0]}</span><b>${dt.getDate()}</b>${moves(k).length?`<span class="cmv">${moves(k).map(x=>`<i style="--c:${x.c}" title="${esc(x.n)} ${x.dir==='in'?'lands':'flies out'}">${PLANE[x.dir]}</i>`).join('')}</span>`:''}<i class="mk mk-${modeOf(d)}"></i></a>`}).join('');
  const runs=[];DATES.forEach((dt,i)=>{const c=day(key(dt)).city||'?';const r=runs[runs.length-1];if(r&&r.c===c)r.n++;else runs.push({c,i,n:1})});
  $('cities').innerHTML=runs.map(r=>`<div class="city" style="grid-column:${r.i+1}/span ${r.n};${cv(r.c==='?'?'':r.c)}" title="${esc(r.c)}">${esc(r.c)}</div>`).join('');
+ $('cells').style.setProperty('--start',(DATES[0].getDay()+6)%7+1);
+ $('calhead').innerHTML=['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('');
+ const dn=i=>DATES[i].getDate();
+ $('calkey').innerHTML=runs.filter(r=>r.c!=='?').map(r=>`<span style="${cv(r.c)}"><i></i>${esc(r.c)} <em>${dn(r.i)}${r.n>1?'–'+dn(r.i+r.n-1):''}</em></span>`).join('');
  const legs=runs.map(r=>r.c).filter(c=>c!=='?');
  const uniq=[...new Set(legs)];
 }
@@ -1224,7 +1248,7 @@ function headerSwap(hd,t1,h0,r0,toDays){
  t1.style.transform=`scale(${r0.height/r1.height})`;
  m.animate(t1,{scale:[r0.height/r1.height,1]},sp).then(()=>{t1.style.transform=''});
  if(toDays){
-  const parts=[...hd.querySelectorAll('.sub,.tickets .tix,.strip .marks,.strip .cells,.strip .cities,.strip .key,.strip .route')].filter(x=>x.offsetParent);
+  const parts=[...hd.querySelectorAll('.sub,.tickets .tix,.strip .marks,.strip .calhead,.strip .cells,.strip .cities,.strip .calkey,.strip .key,.strip .route')].filter(x=>x.offsetParent);
   m.animate(parts,{opacity:[0,1],y:[-18,0]},{...sp,visualDuration:.45,delay:m.stagger(.04,{startDelay:.08})});
   const cells=[...hd.querySelectorAll('.cells .cell')];
   if(cells.length)m.animate(cells,{opacity:[0,1],y:[10,0]},{type:'spring',visualDuration:.35,bounce:0,delay:m.stagger(.018,{startDelay:.15})});
