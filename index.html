@@ -208,6 +208,66 @@ tfoot td{font-weight:900;border-bottom:0}
 #gate input{min-height:48px;border-radius:12px;border:0;padding:0 14px;color:#15171c;background:#fff}
 #gate button{background:#15171c;color:#fff}
 #gate .err{min-height:1.4em;font-weight:700}
+/* today */
+.tgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px}
+.thero{background:var(--cc);color:var(--cf);border:0}
+.thero .big{font-size:clamp(30px,5vw,44px);font-weight:900;line-height:1}
+.thero .sm{font-size:15px;opacity:.9}
+.next{border:2px solid var(--red);border-radius:16px;padding:16px;display:grid;gap:6px}
+.next .lab{font-size:13px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.06em}
+.next .ti{font-size:22px;font-weight:900;line-height:1.15}
+.acts2{display:flex;gap:8px;flex-wrap:wrap}
+.acts2 a,.acts2 button{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;background:var(--ink);color:var(--bg);border:0}
+.acts2 .gh{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.wx{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:700;background:rgba(255,255,255,.92);color:#15171c;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.wx.typ{font-weight:500}
+.day .wxrow{margin:-2px 0 0}
+.sos{display:grid;gap:8px}
+.sos a.num{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.sos a.num b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sos a.num.red{border-color:var(--red)}.sos a.num.red b{color:var(--red)}
+.sos .s{font-size:13px;color:var(--mute);grid-column:1}
+.phrase{font-size:15px;border-top:1px dashed var(--line);padding-top:10px}
+.phrase b{font-size:20px;display:block}
+/* taxi card */
+dialog.taxi{width:min(720px,calc(100vw - 16px))}
+dialog.taxi form{background:#fff;color:#15171c;padding:24px;gap:16px}
+.taxi .ask{font-size:clamp(22px,5vw,30px);font-weight:900;line-height:1.3}
+.taxi .ja{font-size:clamp(30px,8vw,52px);font-weight:900;line-height:1.25;word-break:break-word}
+.taxi .en{font-size:16px;color:#5d6170}
+.taxi button{background:#15171c;color:#fff}
+/* quick spend */
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:6;min-height:56px;padding:0 22px;font-size:17px;background:var(--red);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+body{padding-bottom:84px}
+.amt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.amt input{font-size:28px;font-weight:900;min-height:58px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border-radius:0;background:transparent;color:var(--ink);min-height:54px;padding:0 16px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.conv{font-size:15px;color:var(--mute)}
+.conv b{color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips label{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:500;cursor:pointer}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips label:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.photo{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.photo img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+/* receipts */
+.rlist{display:grid;gap:10px}
+.rc{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.rc .th{width:64px;height:64px;border-radius:10px;background:var(--line);display:grid;place-items:center;font-size:12px;color:var(--mute);overflow:hidden;border:0;padding:0;min-height:0}
+.rc .th img{width:100%;height:100%;object-fit:cover}
+.rc .ti{font-weight:700}
+.rc .d{font-size:14px;color:var(--mute)}
+.rc .n{text-align:right;font-variant-numeric:tabular-nums;display:grid;justify-items:end;gap:2px}
+.rc .n b{font-size:18px;display:block}
+@media(max-width:560px){.rc{grid-template-columns:56px minmax(0,1fr)}.rc .th{width:56px;height:56px}.rc .n{grid-column:2;text-align:left;justify-items:start}}
+.ctag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;border:1px solid var(--line);margin-right:6px}
+dialog.view form{padding:12px}
+dialog.view img{width:100%;height:auto;border-radius:12px}
 .foot-tools{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
 .foot-tools button,.foot-tools label{background:none;border:0;padding:0;min-height:0;color:var(--ai);font-weight:700;text-decoration:underline;cursor:pointer;font-size:14px}
 </style>
@@ -238,13 +298,17 @@ tfoot td{font-weight:900;border-bottom:0}
 
 <div class="bar">
  <div class="wrap">
-  <nav><a href="#days">Days</a><a href="#bookings">Bookings</a><a href="#money">Money</a><a href="#ideas">Inspiration</a><a href="#checklist">Checklist</a></nav>
+  <nav><a href="#today">Today</a><a href="#days">Days</a><a href="#bookings">Bookings</a><a href="#money">Money</a><a href="#receipts">Receipts</a><a href="#ideas">Inspiration</a><a href="#checklist">Checklist</a></nav>
   <div class="me" id="me" role="group" aria-label="Whose trip to show"></div>
   <button class="ghost small" id="undo" hidden>Undo</button>
   <span class="status" id="status">Loading your plans…</span>
   <button type="button" class="mode" id="mode"></button>
  </div>
 </div>
+
+<section class="view band" id="today">
+ <div class="wrap" id="todayWrap"></div>
+</section>
 
 <section class="view band" id="days">
  <div class="wrap">
@@ -295,6 +359,18 @@ tfoot td{font-weight:900;border-bottom:0}
  </div>
 </section>
 
+<section class="view band" id="receipts">
+ <div class="wrap">
+  <div class="head">
+   <div><h2 id="rcHead">Receipts</h2><div class="muted" id="rcNote" style="margin-top:8px"></div></div>
+   <button class="small" id="addReceipt">Upload a receipt</button>
+  </div>
+  <div class="figs" id="rcFigs"></div>
+  <div class="chips" id="rcCats" role="group" aria-label="Filter by type" style="margin-bottom:14px"></div>
+  <div class="rlist" id="rcList"></div>
+ </div>
+</section>
+
 <section class="view band alt" id="ideas">
  <div class="wrap">
   <div class="head">
@@ -315,7 +391,7 @@ tfoot td{font-weight:900;border-bottom:0}
 
 <footer class="band muted">
  <div class="wrap">Map links open Google Maps. Directions use public transport. Booking refs stay hidden until you tap Show refs.
-  <div class="foot-tools"><button type="button" id="signOut">Sign out on this device</button><label>Restore from backup file<input type="file" id="restore" accept="application/json" hidden></label></div></div>
+  <div class="foot-tools"><a href="#today" style="font-weight:700;color:var(--ai)">Emergency numbers</a><button type="button" id="signOut">Sign out on this device</button><label>Restore from backup file<input type="file" id="restore" accept="application/json" hidden></label></div></div>
 </footer>
 
 <div id="gate" hidden>
@@ -328,18 +404,20 @@ tfoot td{font-weight:900;border-bottom:0}
  </form>
 </div>
 
+<button type="button" class="fab" id="fab" aria-label="Log a spend">+ Spend</button>
+
 <dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
 
 <script>window.tripDB=new Promise(r=>window.__tripReady=r);</script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,collection,onSnapshot,doc,setDoc,deleteDoc,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeFirestore,collection,onSnapshot,doc,getDoc,setDoc,deleteDoc,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import {firebaseConfig,TRIP_EMAIL} from './firebase-config.js';
 const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=initializeFirestore(app,{ignoreUndefinedProperties:true});
 const api={
  collection:c=>({onSnapshot:(cb,err)=>onSnapshot(collection(fs,c),s=>cb({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))}),err)}),
- doc:p=>{const[c,id]=p.split('/');const r=doc(fs,c,id);return{set:d=>setDoc(r,d),delete:()=>deleteDoc(r)}}
+ doc:p=>{const[c,id]=p.split('/');const r=doc(fs,c,id);return{set:d=>setDoc(r,d),delete:()=>deleteDoc(r),get:()=>getDoc(r).then(x=>x.exists()?x.data():null)}}
 };
 const gate=document.getElementById('gate'),err=document.getElementById('gateErr');
 let ready=false;
@@ -449,12 +527,13 @@ function renderDays(){
   const route=places.length>1?`<a class="small" href="https://www.google.com/maps/dir/${places.map(p=>encodeURIComponent(p+', '+(d.city||'Japan'))).join('/')}" target="_blank" rel="noopener" style="align-self:center;font-size:14px;font-weight:700">Day route</a>`:'';
   return `<article class="day" id="d-${k}" style="${cv(d.city)}">
    <div class="dh"><div><div class="date">${WD[dt.getDay()]} ${dt.getDate()} Jan · day ${DATES.indexOf(dt)+1}</div><div class="cty">${esc(d.city||'Pick a city')}</div></div><span class="tag m-${m}">${MODES[m]}</span></div>
+   <div class="wxrow">${wxChip(k,d.city)}</div>
    <div class="crew">${CREW.map(p=>`<span class="av${who.includes(p.n)?'':' off'}${p.n===me?' you':''}" style="--c:${p.c}" title="${p.n}${who.includes(p.n)?'':' (not in)'}">${p.n[0]}</span>`).join('')}</div>
    ${d.draft?'<div class="draft">Draft route, change anything</div>':''}
    ${pl?`<ul class="plans">${pl}</ul>`:'<div class="empty">Nothing planned yet.</div>'}
    ${(()=>{const sb=me&&Object.values(S.bookings).find(b=>inStay(b,k)&&(b.who||[]).includes(me));
     const nm=sb?sb.stayName||sb.title:d.stay,ln=sb?sb.link:d.stayLink,ad=sb?sb.address||nm:d.stay;
-    return nm?`<div class="stay">${sb?esc(me)+' stays':'Staying'}: ${safe(ln)?`<a href="${esc(ln)}" target="_blank" rel="noopener">${esc(nm)}</a>`:esc(nm)} · <a href="${maps(ad,d.city)}" target="_blank" rel="noopener">Map</a></div>`:''})()}
+    return nm?`<div class="stay">${sb?esc(me)+' stays':'Staying'}: ${safe(ln)?`<a href="${esc(ln)}" target="_blank" rel="noopener">${esc(nm)}</a>`:esc(nm)} · <a href="${maps(ad,d.city)}" target="_blank" rel="noopener">Map</a>${stayFor(k)?` · <a href="#" data-taxi="${k}">Taxi card</a>`:''}</div>`:''})()}
    <div class="foot"><button class="small" data-edit="${k}">Edit day</button>${route}</div>
   </article>`}).join('')||'<div class="empty">No days with '+esc(filter)+' yet.</div>';
 }
@@ -494,7 +573,7 @@ const CORE=CREW.filter(p=>p.core).map(p=>p.n);
 const CATS=['Stay','Flights','Transport','Food','Activities','Shopping','Other'];
 const set=()=>S.meta.settings||{};
 const rate=()=>+set().rate>0?+set().rate:100;
-const aud=e=>e.cur==='JPY'?(+e.amount||0)/rate():(+e.amount||0);
+const aud=e=>e.cur==='JPY'?(+e.amount||0)/(+e.rate>0?+e.rate:rate()):(+e.amount||0);
 const fmt=n=>(n<0?'-':'')+'A$'+Math.abs(n).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
 const yen=n=>'¥'+Math.round(n).toLocaleString('en-AU');
 const share=(e,p)=>(e.split||[]).includes(p)?aud(e)/(e.split.length||1):0;
@@ -509,7 +588,7 @@ function renderMoney(){
  const mine=paid.reduce((t,e)=>t+share(e,P),0),coming=plan.reduce((t,e)=>t+share(e,P),0);
  const total=paid.reduce((t,e)=>t+aud(e),0);
  const pct=bud?Math.min(100,mine/bud*100):0;
- $('rateNote').textContent=`Amounts in Australian dollars. Yen converted at ¥${rate()} = A$1 (change it under Budget and rate).`;
+ $('rateNote').textContent=`Amounts in Australian dollars. Spends logged with + Spend keep the exchange rate from the day they were added; others use ¥${rate()} = A$1 (change it under Budget and rate).`;
  $('figs').innerHTML=`<div class="fig main"><div class="l">${esc(P)}'s spend so far</div><div class="v">${fmt(mine)}</div>
    ${bud?`<div class="meter${mine>bud?' over':''}"><i style="width:${pct}%"></i></div><div class="l" style="margin-top:6px">${mine>bud?fmt(mine-bud)+' over':fmt(bud-mine)+' left'} of ${fmt(bud)} budget</div>`:'<div class="l" style="margin-top:8px">No budget set yet</div>'}</div>
   <div class="fig"><div class="l">${esc(P)}'s upcoming costs</div><div class="v">${fmt(coming)}</div><div class="l">Estimates not paid yet</div></div>
@@ -541,25 +620,94 @@ function renderMoney(){
   ex.map(e=>`<tr><td>${esc(dlabel(e.date))}</td><td>${esc(e.title)}${e.planned?'<span class="pl">estimate</span>':''}</td><td>${esc(e.cat||'Other')}</td><td class="n">${e.cur==='JPY'?yen(e.amount)+' · ':''}${fmt(aud(e))}</td><td>${esc(e.paidBy||'')}</td><td>${esc((e.split||[]).join(', '))}</td><td><button class="ghost small" data-exp="${esc(e.id)}">Edit</button></td></tr>`).join('')+
   (ex.length?'':'<tr><td colspan="7" class="muted">Nothing logged yet. Tap Add spend.</td></tr>')+'</tbody>';
 }
+/* exchange rate (yen per A$1) */
+let fx=null;
+try{const c=JSON.parse(localStorage.getItem('jp27-fx')||'null');if(c&&Date.now()-c.at<6*36e5)fx=c}catch(e){}
+async function loadFx(){
+ if(fx)return fx;
+ for(const u of['https://api.frankfurter.dev/v1/latest?base=AUD&symbols=JPY','https://api.frankfurter.app/latest?from=AUD&to=JPY']){
+  try{const j=await(await fetch(u)).json();const v=j?.rates?.JPY;if(v>0){fx={rate:+v,date:j.date,at:Date.now()};try{localStorage.setItem('jp27-fx',JSON.stringify(fx))}catch(e){}return fx}}catch(e){}
+ }
+ return null;
+}
+const liveRate=()=>fx?.rate||rate();
+/* category guess */
+const GUESS=[['Transport',/train|suica|pasmo|icoca|taxi|uber|bus|\bjr\b|shinkansen|metro|subway|express|skyliner|monorail|ferry|rail|go app/i],
+ ['Food',/ramen|sushi|lunch|dinner|breakfast|brunch|caf[eé]|coffee|konbini|7-?eleven|seven|lawson|family ?mart|izakaya|drink|beer|sake|bar\b|snack|matcha|food|restaurant|bakery|yakitori|udon|soba|curry|gyoza|tempura|wagyu|dessert|ice cream|market/i],
+ ['Activities',/museum|temple|shrine|entry|admission|teamlab|sky\b|tour|onsen|karaoke|disney|observ|tower|garden|castle|ticket|class|show|arcade/i],
+ ['Shopping',/uniqlo|don ?quijote|donki|souvenir|gift|clothes|shop|store|muji|loft|hands|pok[eé]mon|daiso|book|camera|bic|yodobashi/i],
+ ['Stay',/hotel|airbnb|hostel|ryokan|room\b/i],['Flights',/flight|airline|jal\b|jetstar|baggage|qantas|korean air/i]];
+const guessCat=t=>(GUESS.find(([,re])=>re.test(t))||[])[0];
+/* photos */
+async function shrink(file){
+ const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('That file isn’t a photo this browser can open. Try a JPEG or PNG, or a screenshot of it.'));i.src=URL.createObjectURL(file)});
+ let max=1400,q=.72,out='';
+ for(let t=0;t<6;t++){const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');
+  c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  out=c.toDataURL('image/jpeg',q);if(out.length<850000)break;max*=.8;q=Math.max(.45,q-.08)}
+ URL.revokeObjectURL(img.src);return out;
+}
+const imgCache={};
+async function receiptImg(rid){
+ if(!rid||!db?.doc)return null;
+ if(!(rid in imgCache))imgCache[rid]=db.doc('receipts/'+rid).get().then(d=>d?.img||null).catch(()=>null);
+ return imgCache[rid];
+}
+/* tokyo-time helpers */
+const tokyoNow=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{k:`${p.year}-${p.month}-${p.day}`,t:`${p.hour}:${p.minute}`}};
+const inTrip=k=>DATES.some(d=>key(d)===k);
+
 function editExp(id,pre={}){
- const x=S.expenses[id]||{id:uid(),cur:'AUD',paidBy:'Ivan',cat:'Food',split:['Ivan'],date:key(new Date()),...pre};
+ const old=S.expenses[id];
+ const tn=tokyoNow().k,dk=inTrip(tn)?tn:key(new Date());
+ const x=old||{id:uid(),cur:'JPY',paidBy:me||'Ivan',cat:'',date:dk,...pre};
+ if(!old&&!pre.split){const w=day(x.date).who||[];x.split=w.includes(x.paidBy)?[...w]:[x.paidBy]}
  const stayBk=Object.values(S.bookings).filter(b=>b.kind==='Stay');
- F.innerHTML=`<h3>${S.expenses[id]?'Edit spend':'Add spend'}</h3>
-  ${field('f-title','What',x.title,'text','required')}
-  <div class="g2"><label>Type<select id="f-cat">${CATS.map(c=>`<option${x.cat===c?' selected':''}>${c}</option>`).join('')}</select></label>${field('f-date','Date',x.date,'date')}</div>
-  <div class="g2"><label>Amount<input id="f-amt" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(x.amount??'')}" required></label>
-  <label>Currency<select id="f-cur"><option value="AUD">A$ Australian dollars</option><option value="JPY"${x.cur==='JPY'?' selected':''}>¥ Japanese yen</option></select></label></div>
-  <label>Paid by<select id="f-paid">${CREW.map(p=>`<option${x.paidBy===p.n?' selected':''}>${p.n}</option>`).join('')}</select></label>
+ let cur=x.cur||'AUD',photo=null,catTouched=!!x.cat,itemRate=+x.rate>0?+x.rate:null;
+ F.innerHTML=`<h3>${old?'Edit spend':'Log a spend'}</h3>
+  <label>How much</label>
+  <div class="amt"><input id="f-amt" type="number" step="any" min="0" inputmode="decimal" value="${esc(x.amount??'')}" placeholder="0" aria-label="Amount" required>
+   <div class="seg" role="group" aria-label="Currency"><button type="button" data-cur="JPY">¥ Yen</button><button type="button" data-cur="AUD">A$</button></div></div>
+  <div class="conv" id="conv" aria-live="polite"></div>
+  ${field('f-title','What was it',x.title,'text','required placeholder="e.g. Ramen at Ichiran"')}
+  <label>Type</label><div class="chips" id="f-cats">${CATS.map(c=>`<label><input type="radio" name="cat" value="${c}"${x.cat===c?' checked':''}>${c}</label>`).join('')}</div>
+  <div class="g2">${field('f-date','Date',x.date,'date')}<label>Paid by<select id="f-paid">${CREW.map(p=>`<option${x.paidBy===p.n?' selected':''}>${p.n}</option>`).join('')}</select></label></div>
   <label>Split evenly between</label>${whoBoxes(x.split||[],'split')}
   <label id="bkWrap"${x.cat==='Stay'?'':' hidden'}>Which stay<select id="f-bk"><option value="">None</option>${stayBk.map(b=>`<option value="${esc(b.id)}"${x.bk===b.id?' selected':''}>${esc(b.title)}</option>`).join('')}</select></label>
+  <label>Receipt photo (optional)</label>
+  <div class="photo"><img id="f-prev" alt="Receipt preview" hidden><label class="ghost small" style="display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;padding:0 16px;min-height:40px;cursor:pointer;font-weight:700">${x.receipt?'Replace photo':'Add photo'}<input type="file" id="f-photo" accept="image/*" hidden></label><span class="muted" id="f-pmsg" style="font-size:14px"></span></div>
   ${field('f-note','Note',x.note)}
   <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="f-plan" style="width:20px;height:20px;min-height:0"${x.planned?' checked':''}>Not paid yet (estimate)</label>
-  <div class="dfoot">${S.expenses[id]?'<button type="button" class="del" id="del">Delete</button>':'<span></span>'}<div class="row"><button type="button" class="ghost" id="cancel">Cancel</button><button>Save</button></div></div>`;
- $('f-cat').onchange=e=>{const st=e.target.value==='Stay';$('bkWrap').hidden=!st;if(st)F.querySelectorAll('input[name=split]').forEach(i=>i.checked=CORE.includes(i.value))};
- F.onsubmit=e=>{e.preventDefault();const sp=checked('split');
-  put('expenses',x.id,{...x,title:$('f-title').value.trim(),cat:$('f-cat').value,date:$('f-date').value,amount:Math.round((+$('f-amt').value||0)*100)/100,cur:$('f-cur').value,paidBy:$('f-paid').value,split:sp.length?sp:[$('f-paid').value],bk:$('f-cat').value==='Stay'?$('f-bk').value:'',note:$('f-note').value.trim(),planned:$('f-plan').checked});dlg.close()};
- if($('del'))$('del').onclick=()=>{put('expenses',x.id,null);dlg.close()};
+  <div class="dfoot">${old?'<button type="button" class="del" id="del">Delete</button>':'<span></span>'}<div class="row"><button type="button" class="ghost" id="cancel">Cancel</button><button id="save">Save</button></div></div>`;
+ const paint=()=>{
+  F.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cur===cur));
+  const v=+$('f-amt').value||0,rt=itemRate||liveRate();
+  $('conv').innerHTML=cur==='JPY'?`≈ <b>${fmt(v/rt)}</b> at ¥${rt.toFixed(2)} = A$1${itemRate?' (rate when logged)':fx?` (today’s rate, ${esc(fx.date)})`:' (your set rate)'}`:`≈ <b>${yen(v*rt)}</b> at ¥${rt.toFixed(2)} = A$1`;
+ };
+ F.querySelectorAll('[data-cur]').forEach(b=>b.onclick=()=>{cur=b.dataset.cur;paint()});
+ $('f-amt').oninput=paint;
+ if(!old)loadFx().then(()=>{if(F.contains($('conv')))paint()});
+ paint();
+ const setCat=c=>{const i=F.querySelector(`input[name=cat][value="${c}"]`);if(i)i.checked=true;$('bkWrap').hidden=c!=='Stay'};
+ $('f-title').oninput=e=>{if(!catTouched){const g=guessCat(e.target.value);if(g)setCat(g)}};
+ $('f-cats').onchange=e=>{catTouched=true;setCat(e.target.value);if(e.target.value==='Stay')F.querySelectorAll('input[name=split]').forEach(i=>i.checked=CORE.includes(i.value))};
+ $('f-date').onchange=e=>{const w=day(e.target.value).who||[];const pb=$('f-paid').value;if(!old&&w.length)F.querySelectorAll('input[name=split]').forEach(i=>i.checked=w.includes(i.value)||i.value===pb)};
+ if(x.receipt)receiptImg(x.receipt).then(u=>{if(u&&$('f-prev')){$('f-prev').src=u;$('f-prev').hidden=false}});
+ $('f-photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('f-pmsg').textContent='Preparing photo…';
+  try{photo=await shrink(f);$('f-prev').src=photo;$('f-prev').hidden=false;$('f-pmsg').textContent=''}catch(err){photo=null;$('f-pmsg').textContent=err.message}};
+ F.onsubmit=async e=>{e.preventDefault();
+  const cat=(F.querySelector('input[name=cat]:checked')||{}).value||guessCat($('f-title').value)||'Other';
+  const sp=checked('split'),amt=Math.round((+$('f-amt').value||0)*100)/100;
+  const item={...x,title:$('f-title').value.trim(),cat,date:$('f-date').value,amount:amt,cur,paidBy:$('f-paid').value,split:sp.length?sp:[$('f-paid').value],bk:cat==='Stay'?$('f-bk').value:'',note:$('f-note').value.trim(),planned:$('f-plan').checked,by:x.by||me||$('f-paid').value};
+  if(cur==='JPY')item.rate=Math.round((itemRate||liveRate())*100)/100;else delete item.rate;
+  if(photo&&db){$('save').disabled=true;$('f-pmsg').textContent='Uploading…';
+   const rid=x.receipt||uid();
+   try{await db.doc('receipts/'+rid).set({id:rid,exp:item.id,by:item.by,img:photo,at:Date.now()});imgCache[rid]=Promise.resolve(photo);item.receipt=rid}
+   catch(err){$('save').disabled=false;$('f-pmsg').textContent='Couldn’t upload the photo. Check your connection and try again.';return}}
+  put('expenses',item.id,item);dlg.close()};
+ if($('del'))$('del').onclick=()=>{if(x.receipt&&!confirm('Delete this spend and its receipt photo?'))return;put('expenses',x.id,null);if(x.receipt&&db)db.doc('receipts/'+x.receipt).delete().catch(()=>{});dlg.close()};
  open();
+ if(!old)setTimeout(()=>$('f-amt').focus(),50);
 }
 function editBud(){
  const st=set(),b=st.budgets||{};
@@ -575,7 +723,120 @@ function editBud(){
 $('addExp').onclick=()=>editExp('');
 $('editBud').onclick=editBud;
 
-function render(){renderMe();renderStrip();renderDays();renderBookings();renderMoney();renderIdeas();renderTodo()}
+/* weather (Open-Meteo, free, no key) */
+const LL=[[/fuji|kawaguchi/i,35.50,138.76,[5,-6]],[/hakone/i,35.23,139.10,[8,-2]],[/kyoto/i,35.00,135.76,[9,1]],[/osaka/i,34.69,135.50,[10,3]],[/nara/i,34.68,135.80,[9,-1]],[/tokyo/i,35.66,139.67,[10,1]]];
+const WX={0:['☀️','Clear'],1:['🌤️','Mostly clear'],2:['⛅','Part cloudy'],3:['☁️','Cloudy'],45:['🌫️','Fog'],48:['🌫️','Fog'],51:['🌦️','Drizzle'],53:['🌦️','Drizzle'],55:['🌦️','Drizzle'],61:['🌧️','Rain'],63:['🌧️','Rain'],65:['🌧️','Heavy rain'],66:['🌧️','Icy rain'],67:['🌧️','Icy rain'],71:['🌨️','Snow'],73:['🌨️','Snow'],75:['❄️','Heavy snow'],77:['🌨️','Snow'],80:['🌦️','Showers'],81:['🌧️','Showers'],82:['⛈️','Heavy showers'],85:['🌨️','Snow showers'],86:['❄️','Snow showers'],95:['⛈️','Storm'],96:['⛈️','Storm'],99:['⛈️','Storm']};
+let wx={};try{const c=JSON.parse(localStorage.getItem('jp27-wx')||'null');if(c&&Date.now()-c.at<3*36e5)wx=c.data}catch(e){}
+const llOf=c=>LL.find(x=>x[0].test(c||''));
+async function loadWx(){
+ const today=key(new Date()),last=new Date();last.setDate(last.getDate()+15);const lastK=key(last);
+ const ks=DATES.map(key).filter(k=>k>=today&&k<=lastK);if(!ks.length)return;
+ const groups={};ks.forEach(k=>{const l=llOf(day(k).city);if(l)(groups[l[1]+','+l[2]]=groups[l[1]+','+l[2]]||[]).push(k)});
+ let got=false;
+ for(const[ll,kk]of Object.entries(groups)){const[la,lo]=ll.split(',');
+  try{const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&start_date=${kk[0]}&end_date=${kk[kk.length-1]}`)).json();
+   (j.daily?.time||[]).forEach((t,i)=>{wx[ll+'|'+t]={c:j.daily.weather_code[i],hi:j.daily.temperature_2m_max[i],lo:j.daily.temperature_2m_min[i],p:j.daily.precipitation_probability_max[i]};got=true})}catch(e){}}
+ if(got){try{localStorage.setItem('jp27-wx',JSON.stringify({at:Date.now(),data:wx}))}catch(e){}render()}
+}
+function wxFor(k,city){const l=llOf(city);if(!l)return null;const f=wx[l[1]+','+l[2]+'|'+k];
+ if(f)return{f:1,icon:(WX[f.c]||['🌡️',''])[0],label:(WX[f.c]||['',''])[1],hi:Math.round(f.hi),lo:Math.round(f.lo),p:f.p};
+ return{f:0,hi:l[3][0],lo:l[3][1]}}
+function wxChip(k,city){const w=wxFor(k,city);if(!w)return'';
+ return w.f?`<span class="wx" title="${esc(w.label)} forecast">${w.icon} ${w.hi}° / ${w.lo}°${w.p!=null?` · ${w.p}% rain`:''}</span>`:`<span class="wx typ" title="Typical January weather. The real forecast appears about two weeks out.">Usually ${w.hi}° / ${w.lo}°</span>`}
+
+/* where someone sleeps on a date */
+function stayFor(k,who=me){
+ const list=Object.values(S.bookings).filter(b=>inStay(b,k));
+ return(who&&list.find(b=>(b.who||[]).includes(who)))||(!who&&list[0])||null}
+function taxiCard(k){
+ const b=stayFor(k)||stayFor(k,null);if(!b)return;
+ const tdlg=$('dlg');tdlg.classList.add('taxi');
+ F.innerHTML=`<div class="ask" lang="ja">この住所までお願いします。</div>
+  <div class="muted" style="font-size:14px;color:#5d6170">“Please take me to this address.”</div>
+  ${b.addressJa?`<div class="ja" lang="ja">${esc(b.addressJa)}</div>`:`<div class="ja">${esc(b.address||b.stayName||b.title)}</div><div class="en">No Japanese address saved for this stay yet. Add it under Bookings → Edit.</div>`}
+  <div class="en"><b>${esc(b.stayName||b.title)}</b>${b.address?'<br>'+esc(b.address):''}</div>
+  <div class="dfoot" style="background:#fff"><a href="${maps(b.address||b.stayName||b.title,'')}" target="_blank" rel="noopener" style="align-self:center;font-weight:700;color:#15171c">Open in Maps</a><button type="button" id="cancel">Done</button></div>`;
+ tdlg.addEventListener('close',()=>tdlg.classList.remove('taxi'),{once:true});
+ open();
+}
+
+/* emergency numbers (checked Dec 2026) */
+function sosHtml(){
+ const ins=Object.values(S.bookings).filter(b=>b.kind==='Insurance'&&forMe(b));
+ const tonight=stayFor(tokyoNow().k)||stayFor(key(DATES[0]))||stayFor(key(DATES[0]),null);
+ const near=tonight?.address||tonight?.stayName||'';
+ return `<div class="tcard"><h3>Emergency</h3>
+  <div class="sos">
+   <a class="num red" href="tel:119"><span>Ambulance or fire</span><b>119</b><span class="s">Free, 24 hours. Say “kyūkyūsha” (ambulance).</span></a>
+   <a class="num red" href="tel:110"><span>Police</span><b>110</b><span class="s">Free, 24 hours.</span></a>
+   <a class="num" href="tel:+815038162787"><span>Japan Visitor Hotline</span><b>050-3816-2787</b><span class="s">24 hours, in English. Illness, accidents, lost items, disasters.</span></a>
+   <a class="num" href="tel:+81352324111"><span>Australian Embassy, Tokyo</span><b>03-5232-4111</b><span class="s">Lost passport or serious trouble.</span></a>
+   <a class="num" href="tel:+81669419271"><span>Australian Consulate, Osaka</span><b>06-6941-9271</b><span class="s">Closest for Kyoto and Osaka.</span></a>
+   <a class="num" href="tel:+61289075619"><span>Cover-More emergency assistance</span><b>+61 2 8907 5619</b><span class="s">24 hours. Check this matches your policy certificate.${ins.filter(b=>b.ref).map(b=>` Policy ${showRefs?esc(b.ref):'••••'+esc(String(b.ref).slice(-2))} (Show refs on Bookings to see it).`).join('')}</span></a>
+  </div>
+  <div class="acts2"><a class="gh" href="https://www.google.com/maps/search/${encodeURIComponent('hospital near '+(near||'me'))}" target="_blank" rel="noopener">Hospitals near ${near?'tonight’s stay':'me'}</a><a class="gh" href="https://www.google.com/maps/search/pharmacy+near+me" target="_blank" rel="noopener">Pharmacy near me</a></div>
+  <div class="phrase" lang="ja"><b>救急車を呼んでください。</b><span class="muted" lang="en">“Please call an ambulance.” (Kyūkyūsha o yonde kudasai)</span></div>
+ </div>`;
+}
+
+/* today */
+function renderToday(){
+ const W=$('todayWrap');
+ if(!me){W.innerHTML=`<div class="head"><h2>Today</h2></div><div class="tcard"><p style="margin:0">Pick who you are to see your day.</p><div class="acts2">${CREW.filter(p=>p.core).map(p=>`<button type="button" data-me="${p.n}">I’m ${p.n}</button>`).join('')}</div></div><div style="margin-top:18px">${sosHtml()}</div>`;return}
+ const now=tokyoNow(),first=key(DATES[0]),lastK=key(DATES[N-1]);
+ const before=now.k<first,after=now.k>lastK;
+ const k=before?first:after?lastK:now.k,dt=DATES.find(d=>key(d)===k),d=day(k);
+ const plans=(d.plans||[]).slice().sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+ const live=!before&&!after;
+ const nxt=live?plans.find(p=>!p.time||p.time>=now.t)||null:plans[0]||null;
+ const sb=stayFor(k),stayName=sb?(sb.stayName||sb.title):d.stay,stayAddr=sb?(sb.address||stayName):d.stay;
+ const herein=(d.who||[]).includes(me);
+ const tmr=DATES[DATES.indexOf(dt)+1],td=tmr?day(key(tmr)):null;
+ const intro=before?`Trip starts in ${Math.round((new Date(first)-new Date(now.k))/864e5)} days. Here’s how day 1 looks.`:after?'That’s the trip. Here’s the last day.':`It’s ${now.t} in Japan.`;
+ W.innerHTML=`<div class="head"><div><h2>${before?'Day 1 preview':'Today'}</h2><div class="muted" style="margin-top:8px">${esc(intro)}</div></div></div>
+ <div class="tgrid"><div style="display:grid;gap:18px">
+  <div class="tcard thero" style="${cv(d.city)}"><div class="sm">${WD[dt.getDay()]} ${dt.getDate()} Jan · day ${DATES.indexOf(dt)+1} · ${MODES[modeOf(d)]}</div><div class="big">${esc(d.city||'Japan')}</div><div>${wxChip(k,d.city)}</div>${herein?'':`<div class="sm">${esc(me)} isn’t marked in for this day.</div>`}</div>
+  ${nxt?`<div class="next"><span class="lab">${live?'Up next':'First up'}${nxt.time?' · '+esc(nxt.time):''}</span><span class="ti">${esc(nxt.title||nxt.place)}</span>${nxt.note?`<span class="muted" style="font-size:15px">${esc(nxt.note)}</span>`:''}
+   <div class="acts2">${nxt.place?`<a href="https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(nxt.place+', '+(d.city||'Japan'))}" target="_blank" rel="noopener">Directions from here</a><a class="gh" href="${maps(nxt.place,d.city)}" target="_blank" rel="noopener">Map</a>`:''}${safe(nxt.link)?`<a class="gh" href="${esc(nxt.link)}" target="_blank" rel="noopener">Link</a>`:''}</div></div>`:`<div class="tcard"><span class="muted">Nothing planned${live?' for the rest of today':''}. <a href="#d-${k}">Plan the day</a></span></div>`}
+  ${plans.length>1?`<div class="tcard"><h3>All of ${live?'today':'the day'}</h3><ul class="plans">${plans.map(p=>`<li><span class="t">${esc(p.time||'')}</span><div>${esc(p.title||p.place)}${p.place?` <a href="${maps(p.place,d.city)}" target="_blank" rel="noopener" style="font-size:14px;font-weight:700;color:var(--red)">Map</a>`:''}</div></li>`).join('')}</ul></div>`:''}
+  <div class="tcard"><h3>Tonight</h3>${stayName?`<div><b>${esc(stayName)}</b>${sb?.address?`<div class="muted" style="font-size:14px">${esc(sb.address)}</div>`:''}</div>
+   <div class="acts2"><a href="https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(stayAddr+(sb?.address?'':', '+(d.city||'Japan')))}" target="_blank" rel="noopener">Directions home</a>${sb?`<button type="button" class="gh" data-taxi="${k}">Taxi card</button>`:''}</div>`:'<span class="muted">No stay saved for tonight.</span>'}</div>
+  ${td?`<div class="tcard"><h3>Tomorrow · ${esc(td.city||'')}</h3><div>${wxChip(key(tmr),td.city)}</div><div class="muted" style="font-size:15px">${esc((td.plans||[]).map(p=>p.title).filter(Boolean).slice(0,3).join(' · ')||'Nothing planned yet.')}</div></div>`:''}
+ </div><div>${sosHtml()}</div></div>`;
+}
+
+/* receipts */
+let rcCat='All';
+function renderReceipts(){
+ if(!me){$('rcHead').textContent='Receipts';$('rcNote').textContent='Pick who you are (top bar) to see and upload your receipts.';$('rcFigs').innerHTML='';$('rcCats').innerHTML='';$('rcList').innerHTML='';return}
+ $('rcHead').textContent=`${me}’s receipts`;
+ const mine=Object.values(S.expenses).filter(e=>!e.planned&&(e.paidBy===me||e.by===me)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.id>a.id?1:-1));
+ const paid=mine.filter(e=>e.paidBy===me).reduce((t,e)=>t+aud(e),0);
+ const shareMe=Object.values(S.expenses).filter(e=>!e.planned).reduce((t,e)=>t+share(e,me),0);
+ const yenPaid=mine.filter(e=>e.paidBy===me&&e.cur==='JPY').reduce((t,e)=>t+(+e.amount||0),0);
+ $('rcNote').innerHTML=`Snap a receipt, pick what it was for, and it’s added to Money and the settle-up. Yen is converted at the rate on the day you log it${fx?` (today ¥${fx.rate.toFixed(2)} = A$1)`:''}.`;
+ $('rcFigs').innerHTML=`<div class="fig main"><div class="l">${esc(me)} has paid</div><div class="v">${fmt(paid)}</div><div class="l">${yenPaid?yen(yenPaid)+' of it in yen':'Across '+mine.length+' spends'}</div></div>
+  <div class="fig"><div class="l">${esc(me)}’s share of everything</div><div class="v">${fmt(shareMe)}</div><div class="l">After splitting with the others</div></div>
+  <div class="fig"><div class="l">Receipts uploaded</div><div class="v">${mine.filter(e=>e.receipt).length}</div><div class="l">of ${mine.length} spends</div></div>`;
+ const cats=['All',...CATS.filter(c=>mine.some(e=>(e.cat||'Other')===c))];
+ if(!cats.includes(rcCat))rcCat='All';
+ $('rcCats').innerHTML=cats.map(c=>{const v=c==='All'?paid:mine.filter(e=>(e.cat||'Other')===c&&e.paidBy===me).reduce((t,e)=>t+aud(e),0);
+  return `<label><input type="radio" name="rccat" value="${c}"${c===rcCat?' checked':''}>${c} <span class="muted" style="font-size:13px">${fmt(v)}</span></label>`}).join('');
+ const list=mine.filter(e=>rcCat==='All'||(e.cat||'Other')===rcCat);
+ $('rcList').innerHTML=list.map(e=>`<div class="rc">
+   <button type="button" class="th" ${e.receipt?`data-rview="${esc(e.receipt)}" aria-label="View receipt for ${esc(e.title)}"`:`data-exp="${esc(e.id)}" aria-label="Add a receipt photo for ${esc(e.title)}"`}>${e.receipt?`<img data-rid="${esc(e.receipt)}" alt="">`:'No photo'}</button>
+   <div><div class="ti">${esc(e.title)}</div><div class="d"><span class="ctag">${esc(e.cat||'Other')}</span>${esc(dlabel(e.date))}${e.paidBy!==me?' · paid by '+esc(e.paidBy):''}${(e.split||[]).length>1?' · split with '+esc(e.split.filter(n=>n!==me).join(', ')):''}</div></div>
+   <div class="n">${e.cur==='JPY'?`<b>${yen(e.amount)}</b><span class="muted" style="font-size:14px">≈ ${fmt(aud(e))} at ¥${(+e.rate||rate()).toFixed(2)}</span>`:`<b>${fmt(aud(e))}</b>`}<button class="ghost small" data-exp="${esc(e.id)}" style="margin-top:4px">Edit</button></div>
+  </div>`).join('')||`<div class="empty">No spends logged by ${esc(me)} yet. Tap <b>Upload a receipt</b> or <b>+ Spend</b>.</div>`;
+ $('rcList').querySelectorAll('img[data-rid]').forEach(im=>receiptImg(im.dataset.rid).then(u=>{if(u)im.src=u;else im.parentElement.textContent='Photo'}));
+}
+function viewReceipt(rid){
+ receiptImg(rid).then(u=>{if(!u)return;$('dlg').classList.add('view');
+  F.innerHTML=`<img src="${u}" alt="Receipt photo"><div class="dfoot"><a href="${u}" download="receipt.jpg" style="align-self:center;font-weight:700">Save photo</a><button type="button" id="cancel">Close</button></div>`;
+  $('dlg').addEventListener('close',()=>$('dlg').classList.remove('view'),{once:true});open()});
+}
+
+function render(){renderMe();renderStrip();renderDays();renderBookings();renderMoney();renderIdeas();renderTodo();renderToday();renderReceipts()}
 /* light / dark */
 {const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
  const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
@@ -590,9 +851,9 @@ function render(){renderMe();renderStrip();renderDays();renderBookings();renderM
  paint();}
 
 /* pages */
-const VIEWS=['days','bookings','money','ideas','checklist'];
+const VIEWS=['today','days','bookings','money','receipts','ideas','checklist'];
 function route(){
- const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'days';
+ const h=location.hash.slice(1),v=VIEWS.includes(h)?h:h.startsWith('d-')?'days':inTrip(tokyoNow().k)?'today':'days';
  document.body.dataset.view=v;
  VIEWS.forEach(x=>$(x).hidden=x!==v);
  document.querySelectorAll('.bar nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -652,11 +913,12 @@ function editBooking(id){
   <div class="g2">${field('f-when','When',b.when,'text','placeholder="e.g. 13–19 Jan"')}${field('f-ref','Booking ref',b.ref)}</div>
   ${field('f-detail','Details',b.detail)}${field('f-link','Link',b.link,'url','placeholder="https://"')}
   <label>Who it’s for</label>${whoBoxes(b.who||[],'bwho')}
+  <div id="stayAddr" class="g2">${field('f-addr','Address (English)',b.address)}${field('f-addrJa','Address in Japanese (for taxis)',b.addressJa,'text','lang="ja"')}</div>
   <div class="g2" id="stayDates">${field('f-from','Check-in date',b.from,'date','min="2027-01-01" max="2027-02-28"')}${field('f-to','Check-out date',b.to,'date','min="2027-01-01" max="2027-02-28"')}</div>
   <div class="g2" id="flyCodes">${field('f-num','Flight number',b.num,'text','placeholder="JL52"')}<div class="g2">${field('f-dep','From',b.dep,'text','placeholder="SYD" maxlength="4"')}${field('f-arr','To',b.arr,'text','placeholder="HND" maxlength="4"')}</div></div>
   <div class="dfoot">${S.bookings[id]?'<button type="button" class="del" id="del">Delete</button>':'<span></span>'}<div class="row"><button type="button" class="ghost" id="cancel">Cancel</button><button>Save</button></div></div>`;
- F.onsubmit=e=>{e.preventDefault();put('bookings',b.id,{...b,kind:$('f-kind').value,status:$('f-st').value,title:$('f-title').value.trim(),when:$('f-when').value.trim(),ref:$('f-ref').value.trim(),detail:$('f-detail').value.trim(),link:$('f-link').value.trim(),who:checked('bwho'),from:$('f-from').value,to:$('f-to').value,num:$('f-num').value.trim(),dep:$('f-dep').value.trim().toUpperCase(),arr:$('f-arr').value.trim().toUpperCase()});dlg.close()};
- const kindUI=()=>{const k=$('f-kind').value;$('stayDates').hidden=k!=='Stay';$('flyCodes').hidden=k!=='Flight'};$('f-kind').onchange=kindUI;kindUI();
+ F.onsubmit=e=>{e.preventDefault();put('bookings',b.id,{...b,kind:$('f-kind').value,status:$('f-st').value,title:$('f-title').value.trim(),when:$('f-when').value.trim(),ref:$('f-ref').value.trim(),detail:$('f-detail').value.trim(),link:$('f-link').value.trim(),who:checked('bwho'),address:$('f-addr').value.trim(),addressJa:$('f-addrJa').value.trim(),from:$('f-from').value,to:$('f-to').value,num:$('f-num').value.trim(),dep:$('f-dep').value.trim().toUpperCase(),arr:$('f-arr').value.trim().toUpperCase()});dlg.close()};
+ const kindUI=()=>{const k=$('f-kind').value;$('stayDates').hidden=k!=='Stay';$('stayAddr').hidden=k!=='Stay';$('flyCodes').hidden=k!=='Flight'};$('f-kind').onchange=kindUI;kindUI();
  if($('del'))$('del').onclick=()=>{put('bookings',b.id,null);dlg.close()};
  open();
 }
@@ -680,6 +942,8 @@ function open(){$('cancel').onclick=()=>dlg.close();
 /* events */
 document.addEventListener('click',e=>{
  const mb=e.target.closest('[data-me]');if(mb){setMe(mb.dataset.me);return}
+ const tx=e.target.closest('[data-taxi]');if(tx){e.preventDefault();taxiCard(tx.dataset.taxi);return}
+ const vw=e.target.closest('[data-rview]');if(vw){viewReceipt(vw.dataset.rview);return}
  const ab=e.target.closest('[data-allbk]');if(ab){allBk=ab.dataset.allbk==='1';renderBookings();return}
  const t=e.target.closest('[data-edit],[data-bk],[data-idea],[data-keen],[data-to],[data-rm],[data-exp],[data-addstay]');if(!t)return;
  const ds=t.dataset;
@@ -692,12 +956,17 @@ document.addEventListener('click',e=>{
   location.hash='d-'+k}
  else if(ds.rm)put('todo',ds.rm,null);
  else if(ds.exp)editExp(ds.exp);
- else if(ds.addstay){const b=S.bookings[ds.addstay];editExp('',{title:b.title,cat:'Stay',bk:b.id,split:[...CORE],note:b.when||''})}
+ else if(ds.addstay){const b=S.bookings[ds.addstay];editExp('',{title:b.title,cat:'Stay',cur:'AUD',bk:b.id,split:[...CORE],note:b.when||''})}
 });
-document.addEventListener('change',e=>{const id=e.target.dataset.tick;if(id){const t=S.todo[id];put('todo',id,{...t,done:e.target.checked})}});
+document.addEventListener('change',e=>{if(e.target.name==='rccat'){rcCat=e.target.value;renderReceipts();return}const id=e.target.dataset.tick;if(id){const t=S.todo[id];put('todo',id,{...t,done:e.target.checked})}});
 $('todoForm').onsubmit=e=>{e.preventDefault();const v=$('todoIn').value.trim();if(!v)return;const id=uid();
  put('todo',id,{id,text:v,done:false,order:Date.now()});$('todoIn').value=''};
 $('addBk').onclick=()=>editBooking('');
+$('fab').onclick=()=>editExp('');
+$('addReceipt').onclick=()=>{editExp('');$('f-photo')?.click()};
+loadFx().then(()=>renderReceipts());
+loadWx();
+setInterval(()=>{if(document.body.dataset.view==='today')renderToday()},60000);
 $('addIdea').onclick=()=>editIdea('');
 $('reveal').onclick=e=>{showRefs=!showRefs;e.target.textContent=showRefs?'Hide refs':'Show refs';renderBookings()};
 
