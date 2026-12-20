@@ -23,7 +23,7 @@ s = s[:start] + s[s.index(">", start) + 2:]
 swap("</style>", """
 #gate{position:fixed;inset:0;z-index:50;background:var(--red);color:#fff;display:grid;place-items:center;padding:24px}
 #gate form{width:min(380px,100%);display:grid;gap:14px}
-#gate h1{font-size:clamp(40px,10vw,56px)}
+#gate h1{font-size:clamp(36px,9vw,50px);white-space:nowrap}
 #gate p{margin:0;opacity:.92}
 #gate input{min-height:48px;border-radius:12px;border:0;padding:0 14px;color:#15171c;background:#fff}
 #gate button{background:#15171c;color:#fff}
