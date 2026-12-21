@@ -1,6 +1,6 @@
 # JAPAN 2027 🇯🇵
 
-Trip planner for Tokyo → Kyoto → Osaka, 13–27 January 2027.
+Trip planner for Tokyo → Kyoto → Osaka, 13–28 January 2027.
 
 - **Site:** GitHub Pages, from this repo's `main` branch. `index.html` is the whole app.
 - **Data:** a Firebase Firestore database in its own free (Spark) project.

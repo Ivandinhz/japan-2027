@@ -47,14 +47,14 @@ header .top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap
 .tix .fl{grid-column:1/-1;font-size:13px;color:#5d6170}
 .tix .arr{text-align:center;color:#5d6170;font-size:13px}
 .strip{margin-top:32px}
-.cells,.cities{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px}
+.cells,.cities{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px}
 .cell{border-radius:8px;min-height:74px;padding:6px 4px;text-align:center;background:var(--cc);color:var(--cf);text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;font-size:13px;border:2px solid rgba(255,255,255,.35)}
 .cell b{font-size:clamp(16px,2.4vw,24px);font-weight:900;line-height:1}
 .cell.today{border-color:#fff;box-shadow:0 0 0 2px #15171c}
 .mk{display:block;width:8px;height:8px;margin:0 auto;border-radius:50%;background:currentColor}.mk-own{background:transparent;border:1.5px solid currentColor}.mk-travel{border-radius:1px;transform:rotate(45deg)}.mk-group{width:16px;border-radius:4px}
 .m-together{background:#15171c}.m-own{background:var(--ai)}.m-group{background:var(--gold);color:#15171c}.m-travel{background:rgba(255,255,255,.25)}
 .cities{margin-top:6px}
-.marks{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;margin-bottom:10px}
+.marks{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin-bottom:10px}
 .marks:empty{display:none}
 .mark{justify-self:start;position:relative;white-space:nowrap;background:#fff;color:#15171c;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;text-decoration:none}
 .mark.r{justify-self:end}
@@ -595,7 +595,7 @@ const CREW=[
  {n:'Sammie',c:'#1d8a52'},{n:'Isaac',c:'#b26a00'},{n:'Alex',c:'#7a3fa0'}];
 const MODES={together:'Together',own:'Own day',group:'Whole group',travel:'Travel'};
 const KINDS=['Flight','Stay','Train','Activity','Insurance','Other'];
-const START=new Date(2027,0,13),N=15;
+const START=new Date(2027,0,13),N=16;
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const DATES=Array.from({length:N},(_,i)=>new Date(2027,0,13+i));
@@ -707,7 +707,7 @@ function dayStatus(n,k){
 const measure=(()=>{const c=document.createElement('canvas').getContext('2d');return(t,f)=>{c.font=f;return c.measureText(t).width}})();
 const FONT_B='700 13px -apple-system,BlinkMacSystemFont,system-ui,sans-serif',FONT_S='500 12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif';
 function renderMarks(){
- const colW=($('cells').getBoundingClientRect().width||1100)/15,N15=DATES.length;
+ const colW=($('cells').getBoundingClientRect().width||1100)/DATES.length,N15=DATES.length;
  $('marks').innerHTML=DATES.map((dt,i)=>{
   const k=key(dt),mv=moves(k),names=mv.map(x=>x.n.toLowerCase());
   let m=day(k).mark||'';
