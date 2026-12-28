@@ -963,10 +963,10 @@ function renderMoney(){
   open.map(b=>`<tr><td>${esc(b.title)}<div class="muted" style="font-size:13px">${esc(b.when||'')}</div></td><td class="n muted">Not booked</td><td class="n muted">–</td><td><button class="ghost small" data-addstay="${esc(b.id)}">Add cost</button></td></tr>`).join('')+
   `</tbody><tfoot><tr><td>Total so far</td><td class="n">${fmt(sTot)}</td><td class="n" colspan="2" style="text-align:left">${CORE.map((n,i)=>`${n} ${fmt(per[i])}`).join(' · ')}</td></tr></tfoot>`;
  /* settle up */
- const net={};CREW.forEach(p=>net[p.n]=0);
- paid.forEach(e=>{if(net[e.paidBy]!==undefined)net[e.paidBy]+=aud(e);(e.split||[]).forEach(n=>{if(net[n]!==undefined)net[n]-=share(e,n)})});
- const cr=Object.entries(net).filter(x=>x[1]>0.005).map(x=>[...x]),db_=Object.entries(net).filter(x=>x[1]<-0.005).map(x=>[x[0],-x[1]]);
- const tx=[];for(const d of db_){for(const c of cr){if(d[1]<0.005)break;const m=Math.min(d[1],c[1]);if(m<0.005)continue;tx.push([d[0],c[0],m]);d[1]-=m;c[1]-=m}}
+ /* pair by pair: what each person owes each payer, netted only between those two people */
+ const names=CREW.map(p=>p.n),pair={};
+ paid.forEach(e=>{const by=e.paidBy;if(!names.includes(by))return;(e.split||[]).forEach(n=>{if(n===by||!names.includes(n))return;const k=[n,by].sort().join('|'),s=share(e,n);pair[k]=(pair[k]||0)+(n<by?s:-s)})});
+ const tx=Object.entries(pair).map(([k,v])=>{const[a,b]=k.split('|');return v>0?[a,b,v]:[b,a,-v]}).filter(x=>x[2]>=0.005).sort((x,y)=>y[2]-x[2]);
  $('settle').innerHTML=tx.length?tx.map(([a,b,m])=>`<div class="owe"><span class="av" style="--c:${CREW.find(p=>p.n===a).c}">${face(a)}</span>${esc(a)} owes ${esc(b)}<b>${fmt(m)}</b></div>`).join(''):'<div class="muted">All square.</div>';
  /* categories */
  $('catHead').textContent=`Where ${P}'s money goes`;
