@@ -965,9 +965,10 @@ function renderMoney(){
  /* settle up */
  /* pair by pair: what each person owes each payer, netted only between those two people */
  const names=CREW.map(p=>p.n),pair={};
- paid.forEach(e=>{const by=e.paidBy;if(!names.includes(by))return;(e.split||[]).forEach(n=>{if(n===by||!names.includes(n))return;const k=[n,by].sort().join('|'),s=share(e,n);pair[k]=(pair[k]||0)+(n<by?s:-s)})});
+ paid.filter(e=>!e.settled).forEach(e=>{const by=e.paidBy;if(!names.includes(by))return;(e.split||[]).forEach(n=>{if(n===by||!names.includes(n))return;const k=[n,by].sort().join('|'),s=share(e,n);pair[k]=(pair[k]||0)+(n<by?s:-s)})});
  const tx=Object.entries(pair).map(([k,v])=>{const[a,b]=k.split('|');return v>0?[a,b,v]:[b,a,-v]}).filter(x=>x[2]>=0.005).sort((x,y)=>y[2]-x[2]);
- $('settle').innerHTML=tx.length?tx.map(([a,b,m])=>`<div class="owe"><span class="av" style="--c:${CREW.find(p=>p.n===a).c}">${face(a)}</span>${esc(a)} owes ${esc(b)}<b>${fmt(m)}</b></div>`).join(''):'<div class="muted">All square.</div>';
+ $('settle').innerHTML=tx.length?tx.map(([a,b,m])=>`<div class="owe"><span class="av" style="--c:${CREW.find(p=>p.n===a).c}">${face(a)}</span>${esc(a)} owes ${esc(b)}<b>${fmt(m)}</b></div>`).join('')+'<button class="ghost small" id="settleAll" style="margin-top:12px">Mark all settled</button>':'<div class="muted">All square.</div>';
+ if($('settleAll'))$('settleAll').onclick=settleAll;
  /* categories */
  $('catHead').textContent=`Where ${P}'s money goes`;
  const byCat=CATS.map(c=>[c,paid.filter(e=>(e.cat||'Other')===c).reduce((t,e)=>t+share(e,P),0)]).filter(x=>x[1]>0);
@@ -975,8 +976,17 @@ function renderMoney(){
  $('cats').innerHTML=byCat.map(([c,v])=>`<div class="cat"><span>${c}</span><span class="bar"><i style="width:${v/mx*100}%"></i></span><span class="n">${fmt(v)}</span></div>`).join('')||'<div class="muted">Nothing logged yet.</div>';
  /* table */
  $('expTbl').innerHTML=`<thead><tr><th>Date</th><th>What</th><th>Type</th><th class="n">Amount</th><th>Paid by</th><th>Split with</th><th></th></tr></thead><tbody>`+
-  ex.map(e=>`<tr><td>${esc(dlabel(e.date))}</td><td>${esc(e.title)}${e.planned?'<span class="pl">estimate</span>':''}</td><td>${esc(e.cat||'Other')}</td><td class="n">${e.cur==='JPY'?yen(e.amount)+' · ':''}${fmt(aud(e))}</td><td>${esc(e.paidBy||'')}</td><td>${esc((e.split||[]).join(', '))}</td><td><button class="ghost small" data-exp="${esc(e.id)}">Edit</button></td></tr>`).join('')+
+  ex.map(e=>`<tr><td>${esc(dlabel(e.date))}</td><td>${esc(e.title)}${e.planned?'<span class="pl">estimate</span>':''}${e.settled?'<span class="pl">settled</span>':''}</td><td>${esc(e.cat||'Other')}</td><td class="n">${e.cur==='JPY'?yen(e.amount)+' · ':''}${fmt(aud(e))}</td><td>${esc(e.paidBy||'')}</td><td>${esc((e.split||[]).join(', '))}</td><td><button class="ghost small" data-exp="${esc(e.id)}">Edit</button></td></tr>`).join('')+
   (ex.length?'':'<tr><td colspan="7" class="muted">Nothing logged yet. Tap Add spend.</td></tr>')+'</tbody>';
+}
+/* mark every paid shared spend as settled, so settle-up starts again from zero */
+async function settleAll(){
+ if(!db){status('Can’t save yet — still connecting');return}
+ const todo=Object.values(S.expenses).filter(e=>!e.planned&&!e.settled&&!e.priv&&(e.split||[]).some(n=>n!==e.paidBy));
+ if(!todo.length||!confirm(`Mark everything owed between ${CORE.join(', ')} as paid back? Settle-up will show all square, and new spends will start a fresh tally.`))return;
+ todo.forEach(e=>S.expenses[e.id]={...e,settled:true});render();status('Saving…');
+ try{for(const e of todo){const{priv,...rest}=S.expenses[e.id];await db.doc(GRP+'expenses/'+e.id).set(rest)}status('Saved')}
+ catch(err){status('Couldn’t save — check you can edit this page')}
 }
 /* exchange rate (yen per A$1) */
 let fx=null;
@@ -1059,6 +1069,7 @@ function editExp(id,pre={}){
   const sp=checked('split'),amt=Math.round((+$('f-amt').value||0)*100)/100;
   const item={...x,title:$('f-title').value.trim(),cat,date:$('f-date').value,amount:amt,cur,paidBy:$('f-paid').value,split:sp.length?sp:[$('f-paid').value],bk:cat==='Stay'?$('f-bk').value:'',note:$('f-note').value.trim(),planned:$('f-plan').checked,by:x.by||me||$('f-paid').value};
   if(cur==='JPY')item.rate=Math.round((itemRate||liveRate())*100)/100;else delete item.rate;
+  if(old&&(item.amount!==old.amount||item.cur!==old.cur||item.paidBy!==old.paidBy||item.planned!==!!old.planned||item.split.join()!==(old.split||[]).join()))delete item.settled;
   if(photo&&db){$('save').disabled=true;$('f-pmsg').textContent='Uploading…';
    const rid=(rOwner(x)===me&&x.receipt)||uid();
    try{await db.doc(`private/${me}/receipts/${rid}`).set({id:rid,exp:item.id,img:photo,at:Date.now()});imgCache[rid]=Promise.resolve(photo);item.receipt=rid;item.rby=me}
